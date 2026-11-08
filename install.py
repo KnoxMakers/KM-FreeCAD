@@ -1,4 +1,4 @@
-import FreeCAD, os, shutil, json
+import FreeCAD, os, re, shutil, json
 
 # Get FreeCAD preferences
 prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/CAM")
@@ -14,9 +14,11 @@ freecad_dir = os.path.join(home_dir, "Documents", "FreeCAD")
 version = FreeCAD.Version()
 major = int(version[0])
 minor = int(version[1])
-version_string = f"v{major}-{minor}"  # e.g., v1-1, v1-2
+version_string = f"v{major}-{minor}"  # e.g., v1-1, v26-3
 
-# Detect CAM+ custom build - uses v1.2 toolbit files even on v1.1
+# Detect CAM+ custom build - uses the v1-2 toolbit files even on v1.1
+# (modern format without feeds & speeds presets, which CAM+ cannot read and
+# would strip on save; CAMAssets/v26-3 is the same set with presets for 26.3+)
 # CAM+ builds set PACKAGE_VERSION_SUFFIX="cam+" in CMakeLists.txt
 is_cam_plus_build = False
 source_version_override = None
@@ -27,7 +29,7 @@ try:
     if "cam+" in build_suffix.lower():
         is_cam_plus_build = True
         print(f"Detected CAM+ custom build (suffix: {build_suffix})")
-        # CAM+ v1.1 uses v1.2 toolbit files
+        # CAM+ v1.1 uses the v1-2 toolbit files
         if major == 1 and minor == 1:
             source_version_override = "v1-2"
             print(f"  Using v1-2 toolbit files for CAM+ v1.1")
@@ -46,23 +48,24 @@ def _most_recent_source_version(addon_dir, current_major, current_minor):
     mostRecentAvailableConfigVersion logic from ApplicationDirectories.cpp.
 
     Source layout:
-      Tools/              <- FreeCAD 1.0.x (handled by the caller, not this function)
-      CAMAssets/v1-1/Tools <- FreeCAD 1.1
-      CAMAssets/v1-2/Tools <- FreeCAD 1.2+
+      Tools/               <- FreeCAD 1.0.x (handled by the caller, not this function)
+      CAMAssets/v1-1/Tools  <- FreeCAD 1.1
+      CAMAssets/v1-2/Tools  <- CAM+ 1.1 builds (modern format, no presets)
+      CAMAssets/v26-3/Tools <- FreeCAD 26.3+ (adds feeds & speeds presets)
 
-    Returns e.g. "v1-2", or None if no versioned source directory exists
+    Returns e.g. "v26-3", or None if no versioned source directory exists
     (caller should fall back to the legacy root Tools/ directory).
     """
     camassets_source = os.path.join(addon_dir, "CAMAssets")
     if not os.path.isdir(camassets_source):
         return None
-    for check_major in range(current_major, 0, -1):
-        start_minor = current_minor if check_major == current_major else 99
-        for check_minor in range(start_minor, -1, -1):
-            version_dir = f"v{check_major}-{check_minor}"
-            if os.path.isdir(os.path.join(camassets_source, version_dir, "Tools")):
-                return version_dir
-    return None
+    candidates = []
+    for name in os.listdir(camassets_source):
+        match = re.match(r"v(\d+)-(\d+)$", name)
+        if match and os.path.isdir(os.path.join(camassets_source, name, "Tools")):
+            candidates.append(((int(match.group(1)), int(match.group(2))), name))
+    eligible = [c for c in candidates if c[0] <= (current_major, current_minor)]
+    return max(eligible)[1] if eligible else None
 
 
 # Determine the correct directory structure based on version

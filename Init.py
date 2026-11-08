@@ -136,6 +136,13 @@ if migration_detected:
 # - migration was detected (directory structure changed)
 needs_install = last_hash != current_hash or not version_already_installed or migration_detected
 
+# GitHub unreachable (offline, timeout, rate limit): leave the installed copy alone. Installing
+# now would also store "unknown" as the installed hash and reinstall on the next good start.
+if current_hash == "unknown" and needs_install:
+    FreeCAD.Console.PrintWarning("- Could not reach GitHub, skipping the update this time\n")
+    needs_install = False
+
+
 def _self_update_zip(zip_url, target_dir):
     """Download zip, pre-clean what we can, then overwrite in-place.
 
@@ -149,27 +156,11 @@ def _self_update_zip(zip_url, target_dir):
     import zipfile
     import shutil
 
-    # Pre-cleanup: delete everything we can before the overlay.
-    # Locked files (e.g. __pycache__/*.pyc) are skipped silently and overwritten
-    # by copytree below, which succeeds even when the file is open on Windows.
-    if os.path.isdir(target_dir):
-        FreeCAD.Console.PrintMessage(f"- Pre-cleaning addon directory...\n")
-        for root, dirs, files in os.walk(target_dir, topdown=False):
-            for name in files:
-                try:
-                    os.remove(os.path.join(root, name))
-                except OSError:
-                    pass  # locked — will be overwritten by copytree
-            for name in dirs:
-                try:
-                    os.rmdir(os.path.join(root, name))
-                except OSError:
-                    pass  # not empty (locked files still inside) — leave it
-
     FreeCAD.Console.PrintMessage(f"- Downloading {zip_url}...\n")
     with tempfile.NamedTemporaryFile(delete=False, suffix='.zip') as f:
         tmp = f.name
     try:
+        # Download and unpack first: if that fails, nothing has been deleted yet
         urllib.request.urlretrieve(zip_url, tmp)
         with tempfile.TemporaryDirectory() as td:
             with zipfile.ZipFile(tmp, 'r') as zf:
@@ -177,6 +168,24 @@ def _self_update_zip(zip_url, target_dir):
             # GitHub wraps content in a repo-branch/ subdirectory — unwrap it
             entries = [e for e in os.listdir(td) if os.path.isdir(os.path.join(td, e))]
             src = os.path.join(td, entries[0]) if len(entries) == 1 else td
+
+            # Pre-cleanup: delete everything we can before the overlay.
+            # Locked files (e.g. __pycache__/*.pyc) are skipped silently and overwritten
+            # by copytree below, which succeeds even when the file is open on Windows.
+            if os.path.isdir(target_dir):
+                FreeCAD.Console.PrintMessage(f"- Pre-cleaning addon directory...\n")
+                for root, dirs, files in os.walk(target_dir, topdown=False):
+                    for name in files:
+                        try:
+                            os.remove(os.path.join(root, name))
+                        except OSError:
+                            pass  # locked — will be overwritten by copytree
+                    for name in dirs:
+                        try:
+                            os.rmdir(os.path.join(root, name))
+                        except OSError:
+                            pass  # not empty (locked files still inside) — leave it
+
             shutil.copytree(src, target_dir, dirs_exist_ok=True)
     finally:
         try:
