@@ -17,7 +17,13 @@
       <tag>cnc</tag>
       <tag>postprocessor</tag>
       <tag>tools</tag>
-      <freecadmin>1.0.0</freecadmin>
+      <freecadmin>1.1.0</freecadmin>
     </workbench>
+    <!-- FreeCAD 26.3+ loads the machine-based NibblerBOTV2 post straight from here;
+         the tag is matched case-sensitively, so it must stay "Postprocessor" -->
+    <Postprocessor>
+      <name>NibblerBOTV2</name>
+      <subdirectory>CAMAssets/v26-3/PostProcessor</subdirectory>
+    </Postprocessor>
   </content>
 </package>

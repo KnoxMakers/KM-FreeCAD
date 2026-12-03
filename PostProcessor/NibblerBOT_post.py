@@ -553,7 +553,10 @@ def parse(pathobj):
 
         # Apply canned cycle terminator to insert G80/G98/G99 at the correct
         # positions based on RetractMode annotations before processing commands.
-        processed_path = PostUtils.cannedCycleTerminator(PathUtils.getPathWithPlacement(pathobj))
+        # Stock FreeCAD 1.1 has no terminator; its drilling ops still end their own cycles.
+        processed_path = PathUtils.getPathWithPlacement(pathobj)
+        if hasattr(PostUtils, "cannedCycleTerminator"):
+            processed_path = PostUtils.cannedCycleTerminator(processed_path)
         for c in processed_path.Commands:
             outstring = []
             if blockDelete:

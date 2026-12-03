@@ -1,0 +1,58 @@
+{
+  "attribute": {},
+  "id": "2in 3 Flute Carbide Insert Spoil Board Bit",
+  "name": "2\" 3 Flute Carbide Insert Spoil Board Bit",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeHeight": "12mm",
+    "Diameter": "2.0000 in",
+    "Flutes": 3,
+    "Length": "2.8000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.5000 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.1050 in",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Surface",
+      "notes": "Slab flattening: DOC 0.03-0.06 in, stepover 50-70% of D.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 2234.3007,
+      "vert_feed_ratio": 0.2
+    },
+    {
+      "chipload": 0.1397,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Surface",
+      "notes": "Slab flattening: DOC 0.05-0.08 in, stepover 50-70% of D.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 2234.3007,
+      "vert_feed_ratio": 0.2
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Surface",
+      "notes": "Spoilboard/sheet flattening: DOC 0.02-0.05 in, stepover 60-80% of D. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 2234.3007,
+      "vert_feed_ratio": 0.2
+    }
+  ],
+  "shape": "endmill.fcstd",
+  "shape-type": "surfacing",
+  "version": 2
+}

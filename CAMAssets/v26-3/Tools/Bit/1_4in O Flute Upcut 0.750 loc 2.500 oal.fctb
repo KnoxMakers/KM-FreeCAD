@@ -1,0 +1,382 @@
+{
+  "attribute": {},
+  "id": "1_4in O Flute Upcut 0.750 loc 2.500 oal",
+  "name": "1/4\" O Flute Upcut 0.750 loc 2.500 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeHeight": "0.7500 in",
+    "Diameter": "0.2500 in",
+    "Flutes": 1,
+    "Length": "2.5000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.2500 in",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.2286,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Rough",
+      "notes": "Adaptive: DOC to 0.5 in, WOC 10-20% of D. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.2032,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Pocket",
+      "notes": "Conventional pocket: DOC 0.125 in, stepover <=40% of D. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2032,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.125 in. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Slot",
+      "notes": "Full-width engagement: DOC 0.09 in, ramp in. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2794,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Rough",
+      "notes": "Adaptive: DOC to 0.625 in, WOC 10-20% of D. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.2413,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Pocket",
+      "notes": "Conventional pocket: DOC 0.19 in, stepover <=40% of D. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2413,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.19 in. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Slot",
+      "notes": "Full-width engagement: DOC 0.125 in, ramp in. Single O-flute: big chips, keep feed up; excellent in soft/resinous wood.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2032,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Rough",
+      "notes": "Adaptive: DOC to 0.25 in, WOC 10-20% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Pocket",
+      "notes": "Conventional pocket: DOC 0.125 in, stepover <=40% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.125 in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Slot",
+      "notes": "Full-width engagement: DOC 0.09 in, ramp in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.254,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Rough",
+      "notes": "Adaptive: DOC to 0.25 in, WOC 10-20% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.2286,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Pocket",
+      "notes": "Conventional pocket: DOC 0.19 in, stepover <=40% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2286,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.19 in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Slot",
+      "notes": "Full-width engagement: DOC 0.125 in, ramp in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "ACM",
+        "uuid": "78217d1e-9ee7-47b1-a3e1-ca3c276ed138"
+      },
+      "name": "ACM Rough",
+      "notes": "Adaptive: DOC to 0.25 in, WOC 10-20% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "ACM",
+        "uuid": "78217d1e-9ee7-47b1-a3e1-ca3c276ed138"
+      },
+      "name": "ACM Pocket",
+      "notes": "Conventional pocket: DOC 0.25 in, stepover <=40% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "ACM",
+        "uuid": "78217d1e-9ee7-47b1-a3e1-ca3c276ed138"
+      },
+      "name": "ACM Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "ACM",
+        "uuid": "78217d1e-9ee7-47b1-a3e1-ca3c276ed138"
+      },
+      "name": "ACM Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.25 in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "ACM",
+        "uuid": "78217d1e-9ee7-47b1-a3e1-ca3c276ed138"
+      },
+      "name": "ACM Slot",
+      "notes": "Full-width engagement: DOC 0.25 in, ramp in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Rough",
+      "notes": "Adaptive: DOC to 0.04 in, WOC 10-20% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Pocket",
+      "notes": "Conventional pocket: DOC 0.03 in, stepover <=40% of D. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.03 in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0635,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Slot",
+      "notes": "Full-width engagement: DOC 0.02 in, ramp in. Single O-flute: never slow the feed to 'be safe' - rubbing melts plastic and welds aluminum.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "endmill.fcstd",
+  "shape-type": "upcut",
+  "version": 2
+}

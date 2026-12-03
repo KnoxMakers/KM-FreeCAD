@@ -12,19 +12,25 @@
 
 ## Directory Structure
 
+Requires FreeCAD 1.1 or newer.
+
 ```
-Init.py
-install.py
-job_NibblerBOT*.json
+Init.py, InitGui.py, install.py
+PostDialog.py                 <- trims the 26.3+ post dialog for the NibblerBOT machine
+CAMAssets/
+  v1-1/Tools/                 <- FreeCAD 1.1 toolbits, library, shapes
+  v1-2/Tools/, v1-2/Machines/ <- CAM+ 1.1 builds
+  v26-3/Tools/                <- FreeCAD 26.3+ toolbits with feeds & speeds presets
+  v26-3/Templates/            <- 26.3+ job templates (select the NibblerBOT machine)
+  v26-3/Machines/             <- NibblerBOT.fcm
+  v26-3/PostProcessor/        <- NibblerBOTV2_post.py, loaded from here (package.xml)
+Jobs/                         <- 1.1 job templates (NibblerBOT legacy post)
+Materials/                    <- material cards the feeds & speeds presets use
 PostProcessor/
-  NibblerBOT_post.py
+  NibblerBOT_post.py          <- legacy post for 1.1 and Jobs without a machine
 PreferencePack/
   NibblerBOT/
     NibblerBOT.cfg
-Tools/
-  Bit/
-  Library/
-  Shape/
 ```
 
 ## Installation

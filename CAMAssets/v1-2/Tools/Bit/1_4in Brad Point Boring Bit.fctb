@@ -10,7 +10,7 @@
     "Material": "Carbide",
     "SpindleDirection": "Forward",
     "Stickout": "1.2500 in",
-    "TipAngle": "8.0000\u00b0",
+    "TipAngle": "118.0000\u00b0",
     "Units": "Imperial"
   },
   "shape": "drill.fcstd",

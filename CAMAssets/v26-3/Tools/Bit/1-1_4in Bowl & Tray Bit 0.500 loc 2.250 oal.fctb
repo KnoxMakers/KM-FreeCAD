@@ -1,0 +1,131 @@
+{
+  "attribute": {},
+  "id": "1-1_4in Bowl & Tray Bit 0.500 loc 2.250 oal",
+  "name": "1-1/4\" Bowl & Tray Bit 0.500 loc 2.250 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CornerRadius": "0.2500 in",
+    "CuttingEdgeHeight": "0.5000 in",
+    "Diameter": "1.2500 in",
+    "Flutes": 2,
+    "Length": "2.2500 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.5000 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.1250 in",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.10922,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Rough",
+      "notes": "Adaptive clearing: DOC <=0.125 in, WOC 15-25% of D, helical entry radius <=40% of D.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.10922,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Pocket",
+      "notes": "Shop-proven: 14k @ 120 ipm. Bowl clearing: DOC <=0.125 in, stepover 30% of D, helical entry radius <=40% of D.",
+      "op_type_hint": "pocket",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.08128,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Finish",
+      "notes": "Wall/floor finish pass, 0.01-0.02 in stock. Climb.",
+      "op_type_hint": "profile",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.13208,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Rough",
+      "notes": "Adaptive clearing: DOC <=0.19 in, WOC 15-25% of D, helical entry radius <=40% of D.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.13208,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Pocket",
+      "notes": "Bowl clearing: DOC <=0.19 in, stepover 30% of D, helical entry radius <=40% of D.",
+      "op_type_hint": "pocket",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Finish",
+      "notes": "Wall/floor finish pass, 0.01-0.02 in stock. Climb.",
+      "op_type_hint": "profile",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.13208,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Rough",
+      "notes": "Adaptive clearing: DOC <=0.19 in, WOC 15-25% of D, helical entry radius <=40% of D. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.13208,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Pocket",
+      "notes": "Bowl clearing: DOC <=0.19 in, stepover 30% of D, helical entry radius <=40% of D. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "pocket",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Finish",
+      "notes": "Wall/floor finish pass, 0.01-0.02 in stock. Climb. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 1396.4379,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "bullnose.fcstd",
+  "shape-type": "Bullnose",
+  "version": 2
+}

@@ -1,0 +1,22 @@
+General:
+  UUID: "78217d1e-9ee7-47b1-a3e1-ca3c276ed138"
+  Author: "Billy Huddleston"
+  License: "CC-BY-SA-4.0"
+  Name: "ACM"
+  Description: >-
+    Aluminum composite material (Dibond, Alupanel, e-panel): two thin
+    aluminum skins (~0.3 mm) over a polyethylene core, typically 3 mm or
+    6 mm sheet. Cuts like a soft plastic with a light aluminum entry/exit;
+    single O-flute tools and full-depth single passes are standard.
+    Machinability values are between the FreeCAD Plastic (Generic) and
+    Aluminum (Generic) cards.
+Models:
+  Father:
+    UUID: '9cdda8b6-b606-4778-8f13-3934d8668e67'
+    Father: "Thermoplast"
+  Machinability:
+    UUID: '9d81fcb2-bf81-48e3-bb57-d45ecf380096'
+    SurfaceSpeedHSS: '150 m/min'
+    SurfaceSpeedCarbide: '300 m/min'
+    UnitCuttingForce: '350 N/mm^2'
+    ChipThicknessExponent: 0.25

@@ -1,0 +1,382 @@
+{
+  "attribute": {},
+  "id": "1_4in 2 Flute Upcut End Mill 0.7500 loc 2.500 oal",
+  "name": "1/4\" 2 Flute Upcut End Mill 0.7500 loc 2.500 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeHeight": "0.7500 in",
+    "Diameter": "0.2500 in",
+    "Flutes": 2,
+    "Length": "2.5000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.3250 in",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Rough",
+      "notes": "Adaptive: DOC to 0.5 in, WOC 10-20% of D.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Pocket",
+      "notes": "Conventional pocket: DOC 0.125 in, stepover <=40% of D.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.08382,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.125 in.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Slot",
+      "notes": "Full-width engagement: DOC 0.09 in, ramp in.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2032,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Rough",
+      "notes": "Adaptive: DOC to 0.625 in, WOC 10-20% of D.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1651,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Pocket",
+      "notes": "Conventional pocket: DOC 0.19 in, stepover <=40% of D.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1651,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.19 in.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Slot",
+      "notes": "Full-width engagement: DOC 0.125 in, ramp in.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.2032,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Rough",
+      "notes": "Adaptive: DOC to 0.625 in, WOC 10-20% of D. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1651,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Pocket",
+      "notes": "Conventional pocket: DOC 0.19 in, stepover <=40% of D. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1651,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.19 in. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Slot",
+      "notes": "Full-width engagement: DOC 0.125 in, ramp in. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Rough",
+      "notes": "Adaptive: DOC to 0.25 in, WOC 10-20% of D. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Pocket",
+      "notes": "Conventional pocket: DOC 0.125 in, stepover <=40% of D. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0889,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.125 in. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Slot",
+      "notes": "Full-width engagement: DOC 0.09 in, ramp in. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Rough",
+      "notes": "Adaptive: DOC to 0.25 in, WOC 10-20% of D. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1397,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Pocket",
+      "notes": "Conventional pocket: DOC 0.19 in, stepover <=40% of D. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1397,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.19 in. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Slot",
+      "notes": "Full-width engagement: DOC 0.125 in, ramp in. 2-flute in plastic: chips must clear - air blast or vacuum, no dwelling, climb cut.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Rough",
+      "notes": "Adaptive: DOC to 0.03 in, WOC 10-20% of D. Vendor rates this tool for THIN aluminum only (<=1/8 in sheet): light DOC, mist/WD-40, never dwell.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Pocket",
+      "notes": "Conventional pocket: DOC 0.025 in, stepover <=40% of D. Vendor rates this tool for THIN aluminum only (<=1/8 in sheet): light DOC, mist/WD-40, never dwell.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0381,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Vendor rates this tool for THIN aluminum only (<=1/8 in sheet): light DOC, mist/WD-40, never dwell.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.025 in. Vendor rates this tool for THIN aluminum only (<=1/8 in sheet): light DOC, mist/WD-40, never dwell.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0381,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Slot",
+      "notes": "Full-width engagement: DOC 0.02 in, ramp in. Vendor rates this tool for THIN aluminum only (<=1/8 in sheet): light DOC, mist/WD-40, never dwell.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "endmill.fcstd",
+  "shape-type": "upcut",
+  "version": 2
+}

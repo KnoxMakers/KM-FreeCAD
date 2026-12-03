@@ -2,9 +2,7 @@ import FreeCAD, os, re, shutil, json
 
 # Get FreeCAD preferences
 prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/CAM")
-addon_prefs = FreeCAD.ParamGet(
-    "User parameter:BaseApp/Preferences/Mod/KnoxMakersFreeCADManager"
-)
+addon_prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/KnoxMakersFreeCADManager")
 
 # Get user's home directory
 home_dir = os.path.expanduser("~")
@@ -41,6 +39,12 @@ except Exception as e:
     print(f"Warning: Version detection error: {e}")
     print(f"Assuming standard FreeCAD {version_string}")
 
+
+if (major, minor) < (1, 1):
+    # Init.py of an older install still downloads this version and runs it; stop here
+    raise RuntimeError("KM-FreeCAD needs FreeCAD 1.1 or newer; FreeCAD 1.0 is no longer supported")
+
+
 def _most_recent_source_version(addon_dir, current_major, current_minor):
     """
     Find the highest versioned CAMAssets/v#-#/Tools directory in our addon source
@@ -48,76 +52,58 @@ def _most_recent_source_version(addon_dir, current_major, current_minor):
     mostRecentAvailableConfigVersion logic from ApplicationDirectories.cpp.
 
     Source layout:
-      Tools/               <- FreeCAD 1.0.x (handled by the caller, not this function)
       CAMAssets/v1-1/Tools  <- FreeCAD 1.1
       CAMAssets/v1-2/Tools  <- CAM+ 1.1 builds (modern format, no presets)
       CAMAssets/v26-3/Tools <- FreeCAD 26.3+ (adds feeds & speeds presets)
 
-    Returns e.g. "v26-3", or None if no versioned source directory exists
-    (caller should fall back to the legacy root Tools/ directory).
+    Returns e.g. "v26-3".
     """
     camassets_source = os.path.join(addon_dir, "CAMAssets")
-    if not os.path.isdir(camassets_source):
-        return None
     candidates = []
     for name in os.listdir(camassets_source):
         match = re.match(r"v(\d+)-(\d+)$", name)
         if match and os.path.isdir(os.path.join(camassets_source, name, "Tools")):
             candidates.append(((int(match.group(1)), int(match.group(2))), name))
     eligible = [c for c in candidates if c[0] <= (current_major, current_minor)]
-    return max(eligible)[1] if eligible else None
+    return max(eligible)[1]
 
 
-# Determine the correct directory structure based on version
-if major < 1 or (major == 1 and minor < 1):
-    # FreeCAD 1.0.x - use legacy structure without CAMAssets
-    freecad_assets_dir = freecad_dir
-    source_tools_base = "Tools"  # Source from Tools/ in repo
+# Use FreeCAD's built-in directory resolution, which handles versioned and plain directories
+base_camassets = os.path.join(freecad_dir, "CAMAssets")
+try:
+    freecad_assets_dir = FreeCAD.ApplicationDirectories.mostRecentConfigFromBase(base_camassets)
+    print(f"Using CAMAssets directory: {freecad_assets_dir}")
+except:
+    # Fallback if mostRecentConfigFromBase not available or fails
+    freecad_assets_dir = base_camassets
+    print(f"Using base CAMAssets directory: {freecad_assets_dir}")
+
+# Create the directory if it doesn't exist
+if not os.path.exists(freecad_assets_dir):
+    os.makedirs(freecad_assets_dir)
+    print(f"Created CAMAssets directory at: {freecad_assets_dir}")
+
+# Determine source directory by scanning our own CAMAssets/ for the highest
+# versioned Tools directory that is <= the current FreeCAD version.
+# CAM+ builds override the source version regardless.
+if source_version_override:
+    source_ver = source_version_override
 else:
-    # FreeCAD 1.1+ - Use FreeCAD's built-in directory resolution
-    # This automatically handles versioned vs non-versioned directories
-    base_camassets = os.path.join(freecad_dir, "CAMAssets")
+    source_ver = _most_recent_source_version(os.path.dirname(__file__), major, minor)
+source_tools_base = os.path.join("CAMAssets", source_ver, "Tools")
 
-    # Use mostRecentConfigFromBase to get the actual directory (versioned or not)
-    try:
-        freecad_assets_dir = FreeCAD.ApplicationDirectories.mostRecentConfigFromBase(
-            base_camassets
-        )
-        print(f"Using CAMAssets directory: {freecad_assets_dir}")
-    except:
-        # Fallback if mostRecentConfigFromBase not available or fails
-        freecad_assets_dir = base_camassets
-        print(f"Using base CAMAssets directory: {freecad_assets_dir}")
-
-    # Create the directory if it doesn't exist
-    if not os.path.exists(freecad_assets_dir):
-        os.makedirs(freecad_assets_dir)
-        print(f"Created CAMAssets directory at: {freecad_assets_dir}")
-
-    # Determine source directory by scanning our own CAMAssets/ for the highest
-    # versioned Tools directory that is <= the current FreeCAD version.
-    # CAM+ builds override the source version regardless.
-    if source_version_override:
-        source_ver = source_version_override
-    else:
-        source_ver = _most_recent_source_version(os.path.dirname(__file__), major, minor)
-
-    if source_ver:
-        source_tools_base = os.path.join("CAMAssets", source_ver, "Tools")
-    else:
-        # No versioned source found — fall back to legacy root Tools/ (1.0 layout)
-        source_tools_base = "Tools"
-
-    _source_abs = os.path.join(os.path.dirname(__file__), source_tools_base)
-    print(f"Using source Tools directory: {_source_abs}")
-    if source_version_override and source_version_override != version_string:
-        print(f"  (CAM+ override: {version_string} -> {source_ver})")
-    elif source_ver and source_ver != version_string:
-        print(f"  (FreeCAD {version_string} not in source; using highest available: {source_ver})")
+_source_abs = os.path.join(os.path.dirname(__file__), source_tools_base)
+print(f"Using source Tools directory: {_source_abs}")
+if source_version_override and source_version_override != version_string:
+    print(f"  (CAM+ override: {version_string} -> {source_ver})")
+elif source_ver != version_string:
+    print(f"  (FreeCAD {version_string} not in source; using highest available: {source_ver})")
 
 # Track the actual install path - if it changes (due to migration), we need to reinstall
 last_install_path = addon_prefs.GetString("LastInstallPath", "")
-path_changed = last_install_path and os.path.normcase(last_install_path) != os.path.normcase(freecad_assets_dir)
+path_changed = last_install_path and os.path.normcase(last_install_path) != os.path.normcase(
+    freecad_assets_dir
+)
 if path_changed:
     print(f"CAMAssets path changed from {last_install_path} to {freecad_assets_dir}")
     print(f"Migration detected - will force reinstall of files")
@@ -171,57 +157,51 @@ if not prefs.GetString("LastFileToolLibrary"):
     prefs.SetString("LastFileToolLibrary", default_tool_lib_file)
     print(f"Set LastFileToolLibrary to: {default_tool_lib_file}")
 
-# Set new parameters for FreeCAD 1.1+
-if major >= 1 and minor >= 1:
-    tools_prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/CAM/Tools")
+# CAM tool and migration preferences
+tools_prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/CAM/Tools")
 
-    # Set the BASE path (non-versioned) - FreeCAD will automatically resolve via mostRecentConfigFromBase
-    camassets_base = os.path.join(freecad_dir, "CAMAssets")
+# Set the BASE path (non-versioned) - FreeCAD will automatically resolve via mostRecentConfigFromBase
+camassets_base = os.path.join(freecad_dir, "CAMAssets")
 
-    # FreeCAD's out-of-the-box default is some variant of:
-    #   ~/.local/share/FreeCAD/.../CamAssets/...
-    # Regardless of any versioned sub-segments (e.g. v1-1), we can identify it
-    # by checking that the path contains ".local/share/FreeCAD" and "CamAssets".
-    _current_tool_path = tools_prefs.GetString("ToolPath")
-    _is_fc_default = bool(_current_tool_path) and (
-        ".local/share/FreeCAD" in _current_tool_path
-        and "CamAssets" in _current_tool_path
-    )
+# FreeCAD's out-of-the-box default is some variant of:
+#   ~/.local/share/FreeCAD/.../CamAssets/...
+# Regardless of any versioned sub-segments (e.g. v1-1), we can identify it
+# by checking that the path contains ".local/share/FreeCAD" and "CamAssets".
+_current_tool_path = tools_prefs.GetString("ToolPath")
+_is_fc_default = bool(_current_tool_path) and (
+    ".local/share/FreeCAD" in _current_tool_path and "CamAssets" in _current_tool_path
+)
 
-    if not _current_tool_path or _is_fc_default:
-        tools_prefs.SetString("ToolPath", camassets_base)
-        print(f"Set ToolPath (base) to: {camassets_base}")
-        print(f"  Resolves to: {freecad_assets_dir}")
+if not _current_tool_path or _is_fc_default:
+    tools_prefs.SetString("ToolPath", camassets_base)
+    print(f"Set ToolPath (base) to: {camassets_base}")
+    print(f"  Resolves to: {freecad_assets_dir}")
 
-    if not tools_prefs.GetString("LastToolLibrary"):
-        tools_prefs.SetString("LastToolLibrary", "toolbitlibrary://NibblerBOT")
-        print(f"Set LastToolLibrary to: toolbitlibrary://NibblerBOT")
+if not tools_prefs.GetString("LastToolLibrary"):
+    tools_prefs.SetString("LastToolLibrary", "toolbitlibrary://NibblerBOT")
+    print(f"Set LastToolLibrary to: toolbitlibrary://NibblerBOT")
 
-    if not tools_prefs.GetString("LastToolLibrarySortKey"):
-        tools_prefs.SetString("LastToolLibrarySortKey", "tool_no")
-        print(f"Set LastToolLibrarySortKey to: tool_no")
+if not tools_prefs.GetString("LastToolLibrarySortKey"):
+    tools_prefs.SetString("LastToolLibrarySortKey", "tool_no")
+    print(f"Set LastToolLibrarySortKey to: tool_no")
 
-    # Prevent FreeCAD's CAM workbench from offering to migrate CAMAssets
-    # We handle migration ourselves using mostRecentConfigFromBase
-    migration_prefs = FreeCAD.ParamGet(
-        "User parameter:BaseApp/Preferences/Mod/CAM/Migration"
-    )
-    offered_versions = migration_prefs.GetString("OfferedToMigrateCAMAssets", "")
+# Prevent FreeCAD's CAM workbench from offering to migrate CAMAssets
+# We handle migration ourselves using mostRecentConfigFromBase
+migration_prefs = FreeCAD.ParamGet("User parameter:BaseApp/Preferences/Mod/CAM/Migration")
+offered_versions = migration_prefs.GetString("OfferedToMigrateCAMAssets", "")
 
-    if offered_versions:
-        # Check if current version is already in the list
-        version_list = [v.strip() for v in offered_versions.split(",")]
-        if version_string not in version_list:
-            version_list.append(version_string)
-            new_versions = ",".join(version_list)
-            migration_prefs.SetString("OfferedToMigrateCAMAssets", new_versions)
-            print(
-                f"Added {version_string} to OfferedToMigrateCAMAssets: {new_versions}"
-            )
-    else:
-        # First time setting it
-        migration_prefs.SetString("OfferedToMigrateCAMAssets", version_string)
-        print(f"Set OfferedToMigrateCAMAssets to: {version_string}")
+if offered_versions:
+    # Check if current version is already in the list
+    version_list = [v.strip() for v in offered_versions.split(",")]
+    if version_string not in version_list:
+        version_list.append(version_string)
+        new_versions = ",".join(version_list)
+        migration_prefs.SetString("OfferedToMigrateCAMAssets", new_versions)
+        print(f"Added {version_string} to OfferedToMigrateCAMAssets: {new_versions}")
+else:
+    # First time setting it
+    migration_prefs.SetString("OfferedToMigrateCAMAssets", version_string)
+    print(f"Set OfferedToMigrateCAMAssets to: {version_string}")
 
 
 # Set PostProcessor preferences
@@ -288,24 +268,52 @@ if not prefs.GetBool("EnableExperimentalFeatures", False):
 
 # Copy all files from source directories to target directories
 source_dir = os.path.dirname(__file__)  # Directory containing this script
+
+
 def _norm_key(path):
     """Normalize a manifest key to forward slashes for cross-platform consistency."""
     return path.replace(os.sep, "/")
+
+
+def _versioned_source(name, fallback):
+    """CAMAssets/<source_ver>/<name> when this version ships its own copy, otherwise fallback.
+
+    26.3+ ships the NibblerBOT machine and templates that select it. Its machine-based
+    NibblerBOTV2 post is not copied anywhere: FreeCAD loads it from the addon (package.xml).
+    """
+    versioned = os.path.join("CAMAssets", source_ver, name)
+    if os.path.isdir(os.path.join(source_dir, versioned)):
+        return _norm_key(versioned)
+    return fallback
+
 
 source_subdirs = {
     _norm_key(os.path.join(source_tools_base, "Bit")): tool_bit_dir,
     _norm_key(os.path.join(source_tools_base, "Library")): tool_lib_dir,
     _norm_key(os.path.join(source_tools_base, "Shape")): tool_shape_dir,
+    # The legacy post, for Jobs without a machine; shared by every version using this folder
     "PostProcessor": os.path.join(FreeCAD.getUserAppDataDir(), "Macro"),
-    "Jobs": freecad_dir,
+    # Material cards the toolbits' feeds & speeds presets match on, into the User library
+    "Materials": os.path.join(FreeCAD.getUserAppDataDir(), "Material"),
 }
+
+# FreeCAD lists job templates from CAMAssets/<ver>/Templates and from the FreeCAD folder, so they
+# go only into Templates: a copy in both shows up twice in the Job dialog. Jobs/ holds the 1.1
+# templates (legacy post); 26.3+ ships its own that select the NibblerBOT machine.
+templates_dir = os.path.join(freecad_assets_dir, "Templates")
+source_subdirs[_versioned_source("Templates", "Jobs")] = templates_dir
+machines_source = _versioned_source("Machines", None)
+if machines_source:
+    source_subdirs[machines_source] = os.path.join(freecad_assets_dir, "Machines")
 
 # Dynamically discover all subdirectories under Classes/
 classes_source = os.path.join(source_dir, "Classes")
 if os.path.exists(classes_source):
     for dirpath, dirnames, filenames in os.walk(classes_source):
         rel = os.path.relpath(dirpath, source_dir)
-        rel_key = rel.replace(os.sep, "/")  # Normalize to forward slashes for cross-platform manifest keys
+        rel_key = rel.replace(
+            os.sep, "/"
+        )  # Normalize to forward slashes for cross-platform manifest keys
         source_subdirs[rel_key] = os.path.join(freecad_dir, rel)
 
 manifest_path = os.path.join(freecad_dir, ".nibbler_manifest.json")
@@ -353,18 +361,43 @@ def sync_group(source_path, target_path, group_name, file_filter=None):
     save_manifest(manifest)
 
 
+# Groups older installs (and FreeCAD 1.0) copied into the FreeCAD folder, by their folder there
+LEGACY_GROUPS = {
+    "Jobs": "",
+    "jobs": "",
+    "Tools/Bit": "Tools/Bit",
+    "Tools/Library": "Tools/Library",
+    "Tools/Shape": "Tools/Shape",
+}
+
+
+def remove_legacy_files():
+    """Delete the files older installs copied into the FreeCAD folder; nothing else there."""
+    manifest = load_manifest()
+    for group, folder in LEGACY_GROUPS.items():
+        legacy_dir = os.path.join(freecad_dir, *folder.split("/"))
+        for filename in manifest.pop(group, []):
+            legacy_file = os.path.join(legacy_dir, filename)
+            if os.path.isfile(legacy_file):
+                os.remove(legacy_file)
+                print(f"Removed {filename} from {legacy_dir}")
+    save_manifest(manifest)
+
+
+def job_file_filter(filename):
+    return filename.startswith("job_") and filename.endswith(".json")
+
+
+remove_legacy_files()
+
 # Sync tool, class, and job directories
 for subdir, destination in source_subdirs.items():
     source_path = os.path.join(source_dir, subdir)
     if os.path.exists(source_path):
         # print(f"Syncing: {source_path} -> {destination}")
         os.makedirs(destination, exist_ok=True)
-        if subdir == "Jobs":
-
-            def job_file_filter(filename):
-                return filename.startswith("job_") and filename.endswith(".json")
-
-            sync_group(source_path, destination, subdir, file_filter=job_file_filter)
+        if destination == templates_dir:
+            sync_group(source_path, destination, "Templates", file_filter=job_file_filter)
         else:
             sync_group(source_path, destination, subdir)
     else:

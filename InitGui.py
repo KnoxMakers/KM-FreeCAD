@@ -334,6 +334,26 @@ try:
             )
             _show()  # fallback: show anyway
 
+    def _hook_post_dialog():
+        """Trim the post dialog for NibblerBOT once CAM is loaded (PostDialog.py)."""
+        try:
+            import FreeCADGui
+
+            def _on_wb_activated(name):
+                if name == "CAMWorkbench":
+                    import PostDialog
+
+                    PostDialog.install()
+
+            FreeCADGui.getMainWindow().workbenchActivated.connect(_on_wb_activated)
+            wb = FreeCADGui.activeWorkbench()
+            if wb is not None:
+                _on_wb_activated(wb.name())
+        except Exception as _e:
+            FreeCAD.Console.PrintWarning(f"KM-FreeCAD: Could not hook the post dialog: {_e}\n")
+
+    _hook_post_dialog()
+
     # Small initial delay so the main window object is available, then wait
     # for the first real workbench activation before showing the start page.
     # QTimer.singleShot(500, _trigger_start_page)

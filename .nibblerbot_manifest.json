@@ -79,23 +79,7 @@
   "CAMAssets/v1-2/Tools/Shape": [
     "shape_aliases.json"
   ],
-  "Classes": [
-    "FreeCAD CAM 101 - Intro to CAM/Intro/face-mill-demo.FCStd",
-    "FreeCAD CAM 101 - Intro to CAM/Lesson 1/KM-Logo.FCStd",
-    "FreeCAD CAM 101 - Intro to CAM/Lesson 1/KM-Logo.svg",
-    "FreeCAD CAM 101 - Intro to CAM/Lesson 2/Panel.FCStd",
-    "FreeCAD CAM 101 - Intro to CAM/Lesson 3/class-tray.FCStd",
-    "FreeCAD CAM 102 - 2D Toolpath Strategies/Lesson 1/PocketOp.FCStd"
-  ],
-  "Jobs": [
-    "job_NibblerBOT 2D Engrave.json",
-    "job_NibblerBOT 2D Panel.json",
-    "job_NibblerBOT.json"
-  ],
-  "PostProcessor": [
-    "NibblerBOT_post.py"
-  ],
-  "Tools/Bit": [
+  "CAMAssets/v26-3/Tools/Bit": [
     ".030in 2 Flute Tapered Ball Nose 0.7500 loc 2.200 oal.fctb",
     ".090in 2 Flute Tapered Ball Nose 0.7500 loc 2.200 oal.fctb",
     "1-1_2in 150 V-Groove Bit 0.2000 loc 1.800 oal.fctb",
@@ -130,20 +114,26 @@
     "5mm Brad Point Boring Bit.fctb",
     "Wired Touch Probe.fctb"
   ],
-  "Tools/Library": [
+  "CAMAssets/v26-3/Tools/Library": [
     "NibblerBOT.fctl"
   ],
-  "Tools/Shape": [
-    "ballend.fcstd",
-    "bullnose.fcstd",
-    "chamfer.fcstd",
-    "drill.fcstd",
-    "endmill.fcstd",
-    "probe.fcstd",
-    "roundover.fcstd",
-    "slittingsaw.fcstd",
-    "thread-mill.fcstd",
-    "torus.fcstd",
-    "v-bit.fcstd"
+  "CAMAssets/v26-3/Tools/Shape": [
+    "shape_aliases.json"
+  ],
+  "Classes": [
+    "FreeCAD CAM 101 - Intro to CAM/Intro/face-mill-demo.FCStd",
+    "FreeCAD CAM 101 - Intro to CAM/Lesson 1/KM-Logo.FCStd",
+    "FreeCAD CAM 101 - Intro to CAM/Lesson 1/KM-Logo.svg",
+    "FreeCAD CAM 101 - Intro to CAM/Lesson 2/Panel.FCStd",
+    "FreeCAD CAM 101 - Intro to CAM/Lesson 3/class-tray.FCStd",
+    "FreeCAD CAM 102 - 2D Toolpath Strategies/Lesson 1/PocketOp.FCStd"
+  ],
+  "Jobs": [
+    "job_NibblerBOT 2D Engrave.json",
+    "job_NibblerBOT 2D Panel.json",
+    "job_NibblerBOT.json"
+  ],
+  "PostProcessor": [
+    "NibblerBOT_post.py"
   ]
 }

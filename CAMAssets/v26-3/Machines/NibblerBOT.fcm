@@ -1,0 +1,171 @@
+{
+    "freecad_version": "26.3.0",
+    "machine": {
+        "axes": {
+            "X": {
+                "joint": [
+                    [
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        1.0,
+                        0.0,
+                        0.0
+                    ]
+                ],
+                "limits": {
+                    "max": 1524.0254,
+                    "min": 0.0
+                },
+                "max_velocity": 25400.0,
+                "parent": "Y",
+                "role": "head_linear",
+                "sequence": 0,
+                "type": "linear"
+            },
+            "Y": {
+                "joint": [
+                    [
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0.0,
+                        1.0,
+                        0.0
+                    ]
+                ],
+                "limits": {
+                    "max": 2908.3,
+                    "min": 0.0
+                },
+                "max_velocity": 25400.0,
+                "parent": null,
+                "role": "head_linear",
+                "sequence": 0,
+                "type": "linear"
+            },
+            "Z": {
+                "joint": [
+                    [
+                        0,
+                        0,
+                        0
+                    ],
+                    [
+                        0.0,
+                        0.0,
+                        1.0
+                    ]
+                ],
+                "limits": {
+                    "max": 0.0254,
+                    "min": -368.3
+                },
+                "max_velocity": 10160.0,
+                "parent": "X",
+                "role": "head_linear",
+                "sequence": 0,
+                "type": "linear"
+            }
+        },
+        "description": "",
+        "kinematics": {
+            "base_frame": {
+                "orientation_quaternion": [
+                    0,
+                    0,
+                    0,
+                    1
+                ],
+                "origin": [
+                    0,
+                    0,
+                    0
+                ]
+            },
+            "dwo_supported": false,
+            "notes": "",
+            "tcp_supported": false
+        },
+        "manufacturer": "AvidCNC",
+        "name": "NibblerBOT",
+        "toolheads": [
+            {
+                "coolant_delay": 0.0,
+                "coolant_flood": false,
+                "coolant_mist": false,
+                "id": "CNCDepot",
+                "max_power_kw": 3.0,
+                "max_rpm": 24000,
+                "min_rpm": 1000,
+                "name": "CNCDepot",
+                "tool_change": "automatic",
+                "toolhead_type": "rotary",
+                "toolhead_wait": 0.0
+            }
+        ],
+        "units": "imperial"
+    },
+    "output": {
+        "comments": {
+            "enabled": true,
+            "include_blank_lines": true,
+            "include_operation_labels": false,
+            "output_bcnc_comments": false,
+            "symbol": "("
+        },
+        "duplicates": {
+            "commands": false,
+            "parameters": false
+        },
+        "formatting": {
+            "command_space": " ",
+            "end_of_line_chars": "\n",
+            "line_increment": 10,
+            "line_number_prefix": "N",
+            "line_number_start": 100,
+            "line_numbers": false
+        },
+        "header": {
+            "include_date": true,
+            "include_description": true,
+            "include_document_name": true,
+            "include_fixture_list": true,
+            "include_machine_name": true,
+            "include_project_file": true,
+            "include_tool_list": true,
+            "include_units": true,
+            "output_header": true
+        },
+        "output_tool_length_offset": true,
+        "precision": {
+            "axis": 4,
+            "feed": 0,
+            "spindle": 0
+        },
+        "remote_post": true,
+        "units": "imperial"
+    },
+    "postprocessor": {
+        "file_name": "NibblerBOTV2",
+        "properties": {
+            "translate_drill_cycles": false,
+            "blend_mode": "BLEND",
+            "blend_tolerance": 0.001
+        }
+    },
+    "processing": {
+        "early_tool_prep": false,
+        "filter_inefficient_moves": true,
+        "split_arcs": false,
+        "tool_change": true,
+        "translate_drill_cycles": false,
+        "translate_rapid_moves": false,
+        "xy_before_z_after_tool_change": false
+    },
+    "version": 1
+}

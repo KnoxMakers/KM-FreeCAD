@@ -136,6 +136,10 @@ if migration_detected:
 # - migration was detected (directory structure changed)
 needs_install = last_hash != current_hash or not version_already_installed or migration_detected
 
+if (major, minor) < (1, 1):
+    FreeCAD.Console.PrintWarning("- KM-FreeCAD needs FreeCAD 1.1 or newer, skipping the update\n")
+    needs_install = False
+
 # GitHub unreachable (offline, timeout, rate limit): leave the installed copy alone. Installing
 # now would also store "unknown" as the installed hash and reinstall on the next good start.
 if current_hash == "unknown" and needs_install:
