@@ -346,7 +346,12 @@ try:
                     PostDialog.install()
 
             FreeCADGui.getMainWindow().workbenchActivated.connect(_on_wb_activated)
-            wb = FreeCADGui.activeWorkbench()
+            # At startup no workbench is active yet, and activeWorkbench() raises: the signal
+            # above catches CAM when it loads.
+            try:
+                wb = FreeCADGui.activeWorkbench()
+            except Exception:
+                wb = None
             if wb is not None:
                 _on_wb_activated(wb.name())
         except Exception as _e:
