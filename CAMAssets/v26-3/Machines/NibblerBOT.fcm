@@ -119,7 +119,7 @@
             "symbol": "("
         },
         "duplicates": {
-            "commands": false,
+            "commands": true,
             "parameters": false
         },
         "formatting": {
