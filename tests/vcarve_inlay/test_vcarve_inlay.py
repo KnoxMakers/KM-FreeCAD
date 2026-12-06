@@ -134,8 +134,8 @@ class TestUnits(InlayTestCase):
 
 class TestFlatBottom(InlayTestCase):
     def test_off_matches_core(self):
-        """With Flat Bottom off the copy posts what FreeCAD's V-carve posts, after a first move
-        to Clearance Height that FreeCAD's lacks until its fix is in."""
+        """With Flat Bottom off the copy posts what FreeCAD's V-carve posts from the first cut
+        on; it comes in at Clearance Height, which FreeCAD's does not until its fix is in."""
         job, op = self.pocketJob(flatBottom=False)
         core = CoreVcarve.Create("Core", parentJob=job)
         core.ToolController = op.ToolController
@@ -144,13 +144,13 @@ class TestFlatBottom(InlayTestCase):
         core.setExpression("FinalDepth", None)
         core.FinalDepth = op.FinalDepth
         self.doc.recompute()
-        first = op.Path.Commands[1]
-        self.assertEqual((first.Name, first.Parameters), ("G0", {"Z": op.ClearanceHeight.Value}))
-        mine = [c.toGCode() for c in op.Path.Commands[1:]]
-        theirs = [c.toGCode() for c in core.Path.Commands[1:]]
-        if theirs[:1] != mine[:1]:
-            theirs.insert(0, mine[0])
-        self.assertEqual(mine, theirs)
+        moves = [c for c in op.Path.Commands if c.Name in ("G0", "G1")][:3]
+        self.assertEqual([sorted(c.Parameters) for c in moves], [["Z"], ["X", "Y"], ["Z"]])
+        self.assertEqual(moves[0].Parameters["Z"], op.ClearanceHeight.Value)
+        mine = [c.toGCode() for c in op.Path.Commands]
+        theirs = [c.toGCode() for c in core.Path.Commands]
+        cut = lambda gcode: gcode[next(i for i, g in enumerate(gcode) if g.startswith("G1")) :]
+        self.assertEqual(cut(mine), cut(theirs))
 
     def test_surface(self):
         """The walls follow the ideal V-carve surface, the floor is flat at Final Depth up to the

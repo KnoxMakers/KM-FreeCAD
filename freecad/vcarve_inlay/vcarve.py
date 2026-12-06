@@ -724,13 +724,14 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
 
             for pWire in partWires:
                 if pWire:
-                    pathlist.extend(_cutWire(pWire, positionHistory))
+                    first = not any("X" in c.Parameters for c in pathlist)
+                    pathlist.extend(_cutWire(pWire, positionHistory, first))
 
                     # movement optimization only works if we provide head position history
                     if optimizeMovements:
                         positionHistory = getPositionHistory(pWire)
 
-        def _cutWire(wire, positionHistory=None):
+        def _cutWire(wire, positionHistory=None, first=False):
             path = []
 
             backtrack_edges = []
@@ -751,8 +752,14 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
 
             # check if we can smart-skip using G0 repositioning which is slow
             if not canSkipRepositioning(positionHistory, pos, obj.Tolerance):
-                path.append(Path.Command("G0", {"Z": obj.SafeHeight.Value}))
-                path.append(Path.Command("G0", {"X": pos.x, "Y": pos.y, "Z": obj.SafeHeight.Value}))
+                safe = obj.SafeHeight.Value
+                if first:  # come in at Clearance Height
+                    path.append(Path.Command("G0", {"Z": obj.ClearanceHeight.Value}))
+                    path.append(Path.Command("G0", {"X": pos.x, "Y": pos.y}))
+                    path.append(Path.Command("G0", {"Z": safe}))
+                else:
+                    path.append(Path.Command("G0", {"Z": safe}))
+                    path.append(Path.Command("G0", {"X": pos.x, "Y": pos.y, "Z": safe}))
                 path.append(Path.Command("G1", {"X": pos.x, "Y": pos.y, "Z": pos.z, "F": vSpeed}))
             else:  # skip repositioning
                 # technically hSpeed + vSpeed should be properly recalculated into F parameter
@@ -845,7 +852,6 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
             faces = self.collectFaces(obj)
 
             if faces:
-                self.commandlist.append(Path.Command("G0", {"Z": obj.ClearanceHeight.Value}))
                 self.commandlist.extend(self.buildCommandList(obj, faces))
             else:
                 Path.Log.error(
@@ -1046,8 +1052,12 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
         commands = Path.fromShapes(**params)[0].Commands
         if commands and commands[0].Name == "G0" and list(commands[0].Parameters) == ["Z"]:
             commands = commands[1:]
+        safe = Path.Command("G0", {"Z": obj.SafeHeight.Value})
+        if x is None and commands:  # first: over to it at Clearance Height, then down
+            clearance = Path.Command("G0", {"Z": obj.ClearanceHeight.Value})
+            return [clearance, commands[0], safe] + commands[1:]
         # the tool may still be down in the cut from the medial axis before
-        return [Path.Command("G0", {"Z": obj.SafeHeight.Value})] + commands
+        return [safe] + commands
 
     def opUpdateDepths(self, obj):
         """updateDepths(obj) ... engraving is always done at the top most z-value"""
