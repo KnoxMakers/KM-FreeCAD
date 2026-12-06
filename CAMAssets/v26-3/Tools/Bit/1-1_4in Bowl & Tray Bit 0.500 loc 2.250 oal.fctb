@@ -13,6 +13,7 @@
     "ShankDiameter": "0.5000 in",
     "SpindleDirection": "Forward",
     "Stickout": "1.1250 in",
+    "ToolHolder": "ISO30_ER32_50mm",
     "Units": "Imperial"
   },
   "presets": [

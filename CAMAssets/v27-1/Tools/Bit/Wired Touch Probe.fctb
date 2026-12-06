@@ -1,0 +1,16 @@
+{
+  "attribute": {},
+  "id": "Wired Touch Probe",
+  "name": "Wired Touch Probe",
+  "parameter": {
+    "Diameter": "2.000 mm",
+    "Length": "3.6764 in",
+    "Material": "Carbide",
+    "ShaftDiameter": "1.500 mm",
+    "ToolHolder": "ISO30_ER32_TP05C_Probe",
+    "Units": "Metric"
+  },
+  "shape": "probe.fcstd",
+  "shape-type": "Probe",
+  "version": 2
+}

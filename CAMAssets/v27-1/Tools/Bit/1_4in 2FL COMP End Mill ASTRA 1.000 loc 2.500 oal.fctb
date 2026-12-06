@@ -1,0 +1,203 @@
+{
+  "attribute": {},
+  "id": "1_4in 2FL COMP End Mill ASTRA 1.000 loc 2.500 oal",
+  "name": "1/4\" 2FL COMP End Mill ASTRA 1.000 loc 2.500 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeHeight": "1.0000 in",
+    "Diameter": "0.2500 in",
+    "Flutes": 2,
+    "Length": "2.5000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.3750 in",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.127,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Rough",
+      "notes": "Adaptive: DOC to 0.5 in, WOC 10-20% of D. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Pocket",
+      "notes": "Conventional pocket: DOC 0.25 in, stepover <=40% of D. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.08382,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Profile Finish",
+      "notes": "Shop-proven: 18k @ 120 ipm. Finish pass, 0.010-0.020 in stock. Climb. Full-depth single pass on sheet goods for clean top+bottom edges.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.25 in. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Slot",
+      "notes": "Full-width engagement: DOC 0.25 in, ramp in. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1651,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Rough",
+      "notes": "Adaptive: DOC to 0.625 in, WOC 10-20% of D. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Pocket",
+      "notes": "Conventional pocket: DOC 0.3 in, stepover <=40% of D. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Full-depth single pass on sheet goods for clean top+bottom edges.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.3 in. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Slot",
+      "notes": "Full-width engagement: DOC 0.25 in, ramp in. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1651,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Rough",
+      "notes": "Adaptive: DOC to 0.625 in, WOC 10-20% of D. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Pocket",
+      "notes": "Conventional pocket: DOC 0.3 in, stepover <=40% of D. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "pocket",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Profile Finish",
+      "notes": "Finish pass, 0.010-0.020 in stock. Climb. Full-depth single pass on sheet goods for clean top+bottom edges. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1524,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Profile Rough",
+      "notes": "Profile with stock-to-leave 0.02 in, DOC 0.3 in. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Slot",
+      "notes": "Full-width engagement: DOC 0.25 in, ramp in. First pass DOC >= upcut section (~0.2 in for 1/4, ~0.35 in for 1/2) or it cuts as an upcut. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "slot",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "endmill.fcstd",
+  "shape-type": "compression",
+  "version": 2
+}

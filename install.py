@@ -55,8 +55,9 @@ def _most_recent_source_version(addon_dir, current_major, current_minor):
       CAMAssets/v1-1/Tools  <- FreeCAD 1.1
       CAMAssets/v1-2/Tools  <- CAM+ 1.1 builds (modern format, no presets)
       CAMAssets/v26-3/Tools <- FreeCAD 26.3+ (adds feeds & speeds presets)
+      CAMAssets/v27-1/Tools <- FreeCAD 27.1+ (adds each bit's ToolHolder, and Tools/ToolHolder)
 
-    Returns e.g. "v26-3".
+    Returns e.g. "v27-1".
     """
     camassets_source = os.path.join(addon_dir, "CAMAssets")
     candidates = []
@@ -118,6 +119,7 @@ tool_bit_dir = os.path.join(freecad_assets_dir, "Tools", "Bit")
 tool_lib_dir = os.path.join(freecad_assets_dir, "Tools", "Library")
 tool_shape_dir = os.path.join(freecad_assets_dir, "Tools", "Shape")
 tools_root_dir = os.path.join(freecad_assets_dir, "Tools")  # Root of Tools directory
+tool_holder_dir = os.path.join(tools_root_dir, "ToolHolder")  # FreeCAD 27.1+ tool holders
 default_tool_lib_file = os.path.join(tool_lib_dir, "NibblerBOT.fctl")
 gcode_dir = os.path.join(freecad_dir, "Gcode")  # Gcode directory
 camcheck_dir = os.path.join(freecad_dir, "CAMCheck")  # CamCheck directory
@@ -296,6 +298,12 @@ source_subdirs = {
     # Material cards the toolbits' feeds & speeds presets match on, into the User library
     "Materials": os.path.join(FreeCAD.getUserAppDataDir(), "Material"),
 }
+
+# The tool holders the bits name in ToolHolder (FreeCAD 27.1+; older versions ignore the folder).
+# Only versions that ship them have the folder, so the rest skip it quietly.
+holder_source = _norm_key(os.path.join(source_tools_base, "ToolHolder"))
+if os.path.isdir(os.path.join(source_dir, holder_source)):
+    source_subdirs[holder_source] = tool_holder_dir
 
 # FreeCAD lists job templates from CAMAssets/<ver>/Templates and from the FreeCAD folder, so they
 # go only into Templates: a copy in both shows up twice in the Job dialog. Jobs/ holds the 1.1

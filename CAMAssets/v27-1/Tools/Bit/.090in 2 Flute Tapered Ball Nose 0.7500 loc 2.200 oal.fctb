@@ -1,0 +1,97 @@
+{
+  "attribute": {},
+  "id": ".090in 2 Flute Tapered Ball Nose 0.7500 loc 2.200 oal",
+  "name": ".090\" 2 Flute Tapered Ball Nose 0.7500 loc 2.200 oal",
+  "parameter": {
+    "Chipload": "0.0016 in",
+    "CuttingEdgeHeight": "0.7500 in",
+    "Diameter": "0.0900 in",
+    "Flutes": 2,
+    "Length": "2.2000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.2500 in",
+    "TaperAngle": "10.0000\u00b0",
+    "TaperDiameter": "0.2500 in",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.0381,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood 3D Finish",
+      "notes": "Parallel/waterline finish, stepover 8-10% of D. Fine-detail tool: rough with a bigger ball first; feed is deflection-limited.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 172.3603,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.04572,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood 3D Rough",
+      "notes": "Adaptive/waterline rough, DOC to 0.03 in, leave 0.02 in. Fine-detail tool: rough with a bigger ball first; feed is deflection-limited.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 172.3603,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.04572,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood 3D Finish",
+      "notes": "Parallel/waterline finish, stepover 8-10% of D. Fine-detail tool: rough with a bigger ball first; feed is deflection-limited.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 172.3603,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.05588,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood 3D Rough",
+      "notes": "Adaptive/waterline rough, DOC to 0.05 in, leave 0.02 in. Fine-detail tool: rough with a bigger ball first; feed is deflection-limited.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 172.3603,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.04572,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF 3D Finish",
+      "notes": "Parallel/waterline finish, stepover 8-10% of D. Fine-detail tool: rough with a bigger ball first; feed is deflection-limited. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 172.3603,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.05588,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF 3D Rough",
+      "notes": "Adaptive/waterline rough, DOC to 0.05 in, leave 0.02 in. Fine-detail tool: rough with a bigger ball first; feed is deflection-limited. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 172.3603,
+      "vert_feed_ratio": 0.33
+    }
+  ],
+  "shape": "taperedballnose.fcstd",
+  "shape-type": "TaperedBallNose",
+  "version": 2
+}

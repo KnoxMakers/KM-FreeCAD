@@ -1,0 +1,95 @@
+{
+  "attribute": {},
+  "id": "1_4in 2 Flute Upcut Ball Nose Mill 0.7500 loc 2.500 oal",
+  "name": "1/4\" 2 Flute Upcut Ball Nose Mill 0.7500 loc 2.500 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeHeight": "0.7500 in",
+    "Diameter": "0.2500 in",
+    "Flutes": 2,
+    "Length": "2.5000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.2500 in",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.0889,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood 3D Finish",
+      "notes": "Parallel/waterline finish, stepover 8-10% of D.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1397,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood 3D Rough",
+      "notes": "Adaptive/waterline rough, DOC to 0.25 in, leave 0.02 in.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood 3D Finish",
+      "notes": "Parallel/waterline finish, stepover 8-10% of D.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood 3D Rough",
+      "notes": "Adaptive/waterline rough, DOC to 0.375 in, leave 0.02 in.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1143,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF 3D Finish",
+      "notes": "Parallel/waterline finish, stepover 8-10% of D. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "surface_finish",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    },
+    {
+      "chipload": 0.1778,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF 3D Rough",
+      "notes": "Adaptive/waterline rough, DOC to 0.375 in, leave 0.02 in. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "adaptive",
+      "surface_speed": 359.084,
+      "vert_feed_ratio": 0.33
+    }
+  ],
+  "shape": "ballend.fcstd",
+  "shape-type": "Ballend",
+  "version": 2
+}

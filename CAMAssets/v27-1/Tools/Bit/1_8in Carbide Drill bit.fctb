@@ -1,0 +1,94 @@
+{
+  "attribute": {},
+  "id": "1_8in Carbide Drill bit",
+  "name": "1/8\" Carbide Drill bit",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "Diameter": "0.1250 in",
+    "Flutes": 2,
+    "Length": "2.5000 in",
+    "Material": "Carbide",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.3650 in",
+    "TipAngle": "118.0000\u00b0",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.0381,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Drill",
+      "notes": "Peck 0.125 in, retract to clear chips.",
+      "op_type_hint": "drill",
+      "surface_speed": 149.6184,
+      "vert_feed_ratio": 1.0
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Drill",
+      "notes": "Peck 0.125 in, retract to clear chips.",
+      "op_type_hint": "drill",
+      "surface_speed": 149.6184,
+      "vert_feed_ratio": 1.0
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Drill",
+      "notes": "Peck 0.125 in, retract to clear chips. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "drill",
+      "surface_speed": 149.6184,
+      "vert_feed_ratio": 1.0
+    },
+    {
+      "chipload": 0.0381,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic Drill",
+      "notes": "Peck 0.06 in, full retract; slow feed at breakthrough to avoid chipping.",
+      "op_type_hint": "drill",
+      "surface_speed": 149.6184,
+      "vert_feed_ratio": 1.0
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "HDPE",
+        "uuid": "9df33aaa-a247-4a88-bd74-3fe2a157651f"
+      },
+      "name": "HDPE Drill",
+      "notes": "Peck 0.09 in, full retract to clear the stringy chip.",
+      "op_type_hint": "drill",
+      "surface_speed": 149.6184,
+      "vert_feed_ratio": 1.0
+    },
+    {
+      "chipload": 0.0254,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum Drill",
+      "notes": "Peck 0.03 in, full retract, mist/WD-40.",
+      "op_type_hint": "drill",
+      "surface_speed": 149.6184,
+      "vert_feed_ratio": 1.0
+    }
+  ],
+  "shape": "drill.fcstd",
+  "shape-type": "Drill",
+  "version": 2
+}

@@ -1,0 +1,121 @@
+{
+  "attribute": {},
+  "id": "1_2in 60 V-Groove Bit 0.4375 loc 2.000 oal",
+  "name": "1/2\" 60 V-Groove Bit 0.4375 loc 2.000 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeAngle": "60.0000\u00b0",
+    "CuttingEdgeHeight": "0.4375 in",
+    "Diameter": "0.5000 in",
+    "Flutes": 2,
+    "Length": "2.0000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.1250 in",
+    "TipDiameter": "0.0000 in",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood V-Carve",
+      "notes": "V-carve/engrave; max depth per pass 0.125 in.",
+      "op_type_hint": null,
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Chamfer",
+      "notes": "Edge chamfer, single pass to depth <=0.125 in.",
+      "op_type_hint": "profile",
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood V-Carve",
+      "notes": "V-carve/engrave; max depth per pass 0.125 in.",
+      "op_type_hint": null,
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Chamfer",
+      "notes": "Edge chamfer, single pass to depth <=0.125 in.",
+      "op_type_hint": "profile",
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF V-Carve",
+      "notes": "V-carve/engrave; max depth per pass 0.125 in. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": null,
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.1016,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Chamfer",
+      "notes": "Edge chamfer, single pass to depth <=0.125 in. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0508,
+      "material_hint": {
+        "name": "Acrylic Glass",
+        "uuid": "f255cd82-91d5-4e97-9032-1843128a2eaa"
+      },
+      "name": "Acrylic V-Carve",
+      "notes": "V-carve/engrave acrylic (LED signs): depth per pass <=0.06 in, climb, chips must clear.",
+      "op_type_hint": null,
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.02032,
+      "material_hint": {
+        "name": "Aluminum 6061-T6",
+        "uuid": "398762bf-31e0-41da-a37c-0443a9f93df9"
+      },
+      "name": "Aluminum V-Carve",
+      "notes": "Engrave only: depth per pass <=0.01 in, mist/WD-40, sharp tip essential.",
+      "op_type_hint": null,
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "v-bit.fcstd",
+  "shape-type": "VBit",
+  "version": 2
+}

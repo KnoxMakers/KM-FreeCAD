@@ -1,0 +1,61 @@
+{
+  "attribute": {},
+  "id": "1-1_2in 150 V-Groove Bit 0.2000 loc 1.800 oal",
+  "name": "1-1/2\" 150 V-Groove Bit 0.2000 loc 1.800 oal",
+  "parameter": {
+    "Chipload": "0.0018 in",
+    "CuttingEdgeAngle": "150.0000\u00b0",
+    "CuttingEdgeHeight": "0.2000 in",
+    "Diameter": "1.5000 in",
+    "Flutes": 2,
+    "Length": "1.8000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "0.8750 in",
+    "TipDiameter": "0.0000 in",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.0762,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood V-Carve",
+      "notes": "V-carve/engrave; max depth per pass 0.125 in. Very wide/shallow; 1/4 in shank - keep depth per pass <=0.08 in.",
+      "op_type_hint": null,
+      "surface_speed": 1675.7255,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0889,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood V-Carve",
+      "notes": "V-carve/engrave; max depth per pass 0.125 in. Very wide/shallow; 1/4 in shank - keep depth per pass <=0.08 in.",
+      "op_type_hint": null,
+      "surface_speed": 1675.7255,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.0889,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF V-Carve",
+      "notes": "V-carve/engrave; max depth per pass 0.125 in. Very wide/shallow; 1/4 in shank - keep depth per pass <=0.08 in. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": null,
+      "surface_speed": 1675.7255,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "v-bit.fcstd",
+  "shape-type": "VBit",
+  "version": 2
+}

@@ -1,0 +1,61 @@
+{
+  "attribute": {},
+  "id": "1_2in Point Roundover, 1_4in R 0.500 loc 2.000 oal",
+  "name": "1/2\" Point Roundover, 1/4\" R 0.500 loc 2.000 oal",
+  "parameter": {
+    "Chipload": "0.0000 in",
+    "CuttingEdgeHeight": "0.5000 in",
+    "CuttingRadius": "0.2500 in",
+    "Diameter": "0.5000 in",
+    "Flutes": 2,
+    "Length": "2.0000 in",
+    "Material": "Carbide",
+    "ShankDiameter": "0.2500 in",
+    "SpindleDirection": "Forward",
+    "Stickout": "1.1250 in",
+    "TipDiameter": "0.0020 in",
+    "ToolHolder": "ISO30_ER32_50mm",
+    "Units": "Imperial"
+  },
+  "presets": [
+    {
+      "chipload": 0.0889,
+      "material_hint": {
+        "name": "Hard Wood",
+        "uuid": "ba2474ee-f62c-45f5-b388-823ea105847f"
+      },
+      "name": "Hardwood Roundover",
+      "notes": "Form tool: single pass at final depth, climb. Rough the edge square first.",
+      "op_type_hint": "profile",
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.10668,
+      "material_hint": {
+        "name": "Soft Wood",
+        "uuid": "e075e464-2b13-474f-bcf7-d0651297d364"
+      },
+      "name": "Softwood Roundover",
+      "notes": "Form tool: single pass at final depth, climb. Rough the edge square first.",
+      "op_type_hint": "profile",
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    },
+    {
+      "chipload": 0.10668,
+      "material_hint": {
+        "name": "Medium-Density Fibreboard (MDF)",
+        "uuid": "8ae2c1f9-3929-4665-bd5a-320654e1a79e"
+      },
+      "name": "MDF Roundover",
+      "notes": "Form tool: single pass at final depth, climb. Rough the edge square first. MDF: abrasive, dulls edges fast; fine dust - collection on.",
+      "op_type_hint": "profile",
+      "surface_speed": 718.1681,
+      "vert_feed_ratio": 0.25
+    }
+  ],
+  "shape": "radius.fcstd",
+  "shape-type": "Radius",
+  "version": 2
+}

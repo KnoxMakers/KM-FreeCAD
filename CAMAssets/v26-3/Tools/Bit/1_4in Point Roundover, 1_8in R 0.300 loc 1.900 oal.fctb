@@ -14,6 +14,7 @@
     "SpindleDirection": "Forward",
     "Stickout": "1.1250 in",
     "TipDiameter": "0.0050 in",
+    "ToolHolder": "ISO30_ER32_50mm",
     "Units": "Imperial"
   },
   "presets": [
