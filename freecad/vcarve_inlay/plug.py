@@ -4,12 +4,21 @@
 """The inlay plug: the background around the pocket's design, mirrored left to right, V-carved
 from Start Depth (the plug's start depth below its top) down to a flat floor at Final Depth. Turned
 over like a book page, its walls meet the pocket's walls, its top sits at the start depth inside
-the pocket, and its floor stays above the pocket board's surface."""
+the pocket, and its floor stays above the pocket board's surface.
+
+The plug gets a Job of its own: the pocket Job's models and stock mirrored the same way, so the
+toolpath lands on the mirrored design."""
+
+import json
+import os
+import tempfile
 
 import FreeCAD
 import Part
 import Path
 
+from Path.Main import Job as PathJob
+from Path.Main import Stock as PathStock
 from Path.Op import Base as PathOp
 from PathScripts import PathUtils
 from PySide.QtCore import QT_TRANSLATE_NOOP
@@ -73,6 +82,15 @@ class ObjectVcarvePlug(ObjectVcarve):
         job = PathUtils.findParentJob(obj)
         return job.Proxy.modelBoundBox(job).ZMax
 
+    def _mirrorX(self, obj, design):
+        """The line the design turns over about: the mirror of the Job's models, else the
+        design's center line."""
+        job = PathUtils.findParentJob(obj)
+        for base in job.Proxy.baseObjects(job):
+            if base.TypeId == "Part::Mirroring":
+                return base.Base.x
+        return designCenterX(design)
+
     def collectFaces(self, obj):
         pocket = obj.Pocket
         if pocket is None:
@@ -81,8 +99,7 @@ class ObjectVcarvePlug(ObjectVcarve):
         if not design:
             return []
         top = self._top(obj)
-        box = Part.makeCompound(design).BoundBox
-        center = FreeCAD.Vector((box.XMin + box.XMax) / 2.0, 0, 0)
+        center = FreeCAD.Vector(self._mirrorX(obj, design), 0, 0)
         mirrored = Part.makeCompound(
             [flat.atZ(f.mirror(center, FreeCAD.Vector(1, 0, 0)), top) for f in design]
         )
@@ -167,6 +184,77 @@ class ObjectVcarvePlug(ObjectVcarve):
                 )
 
 
+def designCenterX(design):
+    box = Part.makeCompound(design).BoundBox
+    return (box.XMin + box.XMax) / 2.0
+
+
+def _mirror(doc, base, x):
+    """A mirror of base about the YZ plane through x."""
+    obj = doc.addObject("Part::Mirroring", "Mirror")
+    obj.Source = base
+    obj.Normal = FreeCAD.Vector(1, 0, 0)
+    obj.Base = FreeCAD.Vector(x, 0, 0)
+    obj.Label = translate("VCarveInlay", "%s mirrored") % base.Label
+    obj.recompute()
+    if obj.ViewObject:
+        obj.ViewObject.Visibility = False
+    return obj
+
+
+def _stockTemplate(stock, x):
+    """The template of stock mirrored about x, None for a stock made from a solid."""
+    attrs = PathStock.TemplateAttributes(stock)
+    kind = attrs.get("create")
+    if kind == PathStock.StockType.FromBase:
+        attrs["xneg"], attrs["xpos"] = attrs["xpos"], attrs["xneg"]
+        for key in ("posX", "posY", "posZ", "rotX", "rotY", "rotZ", "rotW"):
+            attrs.pop(key, None)
+    elif kind in (PathStock.StockType.CreateBox, PathStock.StockType.CreateCylinder):
+        box = stock.Shape.BoundBox
+        attrs["posX"] += 2 * x - box.XMin - box.XMax
+    else:
+        return None
+    return attrs
+
+
+def CreateJob(pocket, create=PathJob.Create):
+    """CreateJob(pocket, create=PathJob.Create) ... a Job for pocket's plug, made by
+    create(name, models, templateFile): pocket's Job's models and stock mirrored about the design's
+    center line, and the rest of its settings and tool controllers."""
+    source = PathUtils.findParentJob(pocket)
+    design = pocket.Proxy.collectFaces(pocket)
+    if not design:
+        raise ValueError(translate("VCarveInlay", "%s has no design to fit") % pocket.Label)
+    doc = source.Document
+    x = designCenterX(design)
+    models = [_mirror(doc, base, x) for base in source.Proxy.baseObjects(source)]
+
+    attrs = source.Proxy.templateAttrs(source)
+    attrs[PathJob.JobTemplate.ToolController] = [
+        tc.Proxy.templateAttrs(tc) for tc in source.Tools.Group
+    ]
+    attrs[PathJob.JobTemplate.SetupSheet] = source.Proxy.setupSheet.templateAttributes()
+    stock = _stockTemplate(source.Stock, x)
+    if stock:
+        attrs[PathJob.JobTemplate.Stock] = stock
+    with tempfile.TemporaryDirectory() as folder:
+        template = os.path.join(folder, "job_plug.json")
+        with open(template, "w") as fp:
+            json.dump(source.Proxy.setupSheet.encodeTemplateAttributes(attrs), fp)
+        job = create("Job", models, template)
+
+    if stock is None:
+        solid = source.Stock.Objects[0] if getattr(source.Stock, "Objects", None) else source.Stock
+        old = job.Stock
+        job.Stock = PathJob.createResourceClone(job, _mirror(doc, solid, x), "Stock", "Stock")
+        PathStock.SetupStockObject(job.Stock, PathStock.StockType.Unknown)
+        job.Stock.Proxy.execute(job.Stock)
+        doc.removeObject(old.Name)
+    job.Label = translate("VCarveInlay", "%s Plug") % source.Label
+    return job
+
+
 def Create(name, obj=None, parentJob=None, pocket=None):
     """Create(name, obj=None, parentJob=None, pocket=None) ... a plug fitting pocket."""
     if obj is None:
@@ -174,5 +262,10 @@ def Create(name, obj=None, parentJob=None, pocket=None):
     obj.Proxy = ObjectVcarvePlug(obj, name, parentJob)
     if pocket is not None:
         obj.Pocket = pocket
+        # the Job's controller with the pocket's tool number: its copy in a Job from CreateJob
+        number = pocket.ToolController.ToolNumber
+        for tc in obj.Proxy.job.Tools.Group:
+            if tc.ToolNumber == number:
+                obj.ToolController = tc
         obj.Proxy.opUpdateDepths(obj)
     return obj

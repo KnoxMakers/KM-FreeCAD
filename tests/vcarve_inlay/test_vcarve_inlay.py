@@ -415,6 +415,32 @@ class TestPlug(InlayTestCase):
 
         self.checkFit(grid, pocket, op, surface(pocket, pocketMill), surface(op, plugMill))
 
+    def test_create_job(self):
+        """The plug's own Job: the pocket Job's models and stock mirrored about the design's
+        center line, its tool controllers, and a plug on its V-bit that fits."""
+        pocketJob, pocket = self.pocketJob()
+        pocketJob.Tools.Group = [fixtures.endmill(self.doc)] + pocketJob.Tools.Group
+        pocketJob.Stock.ExtXneg = 2
+        pocketJob.Stock.ExtXpos = 7
+        self.doc.recompute()
+        job = plug.CreateJob(pocket)
+        models = job.Proxy.baseObjects(job)
+        self.assertTrue(all(m.TypeId == "Part::Mirroring" for m in models))
+        design = models[1].Shape.BoundBox
+        self.assertAlmostEqual(design.XMin, 0, places=6)
+        self.assertAlmostEqual(design.XMax, 40, places=6)
+        self.assertAlmostEqual(job.Stock.ExtXneg.Value, 7)
+        self.assertAlmostEqual(job.Stock.ExtXpos.Value, 2)
+        numbers = [tc.ToolNumber for tc in job.Tools.Group]
+        self.assertEqual(numbers, [tc.ToolNumber for tc in pocketJob.Tools.Group])
+        op = plug.Create("Plug", parentJob=job, pocket=pocket)
+        self.assertIn(op.ToolController, job.Tools.Group)
+        self.assertEqual(op.ToolController.ToolNumber, pocket.ToolController.ToolNumber)
+        self.assertAlmostEqual(op.ToolController.Tool.CuttingEdgeAngle.Value, ANGLE)
+        self.doc.recompute()
+        grid = self.grid()
+        self.checkFit(grid, pocket, op, self.vcut(grid, pocket), self.vcut(grid, op))
+
     def checkFit(self, grid, pocket, op, pocketSurface, plugSurface):
         start = TOP - op.StartDepth.Value
         female = TOP - pocketSurface  # pocket depth below its surface

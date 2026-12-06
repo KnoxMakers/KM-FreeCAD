@@ -40,77 +40,55 @@ def _selectedPocket():
     return None
 
 
-def _create(title, name, factory, pageClass, pixmap, job):
-    """Make an operation in job with CAM's view provider and task panel, the way CAM's commands
-    do, and open its panel."""
-    from Path.Op import Base as PathOp
-    from PathScripts import PathUtils
-    from PySide import QtGui
-
-    from Path.Op.Gui import Vcarve as gui
-
-    doc = FreeCAD.ActiveDocument
-    doc.openTransaction(f"Create {title}")
-    try:
-        obj = factory(name, None, job)
-    except (PathUtils.PathNoTCExistsException, PathOp.PathNoTCException):
-        doc.abortTransaction()
-        doc.recompute()
-        message = translate("VCarveInlay", "Job %s has no tool controller with a V-bit. Add one.")
-        QtGui.QMessageBox.warning(FreeCADGui.getMainWindow(), title, message % job.Label)
-        return None
-    except Exception as e:
-        doc.abortTransaction()
-        FreeCAD.Console.PrintError(f"{title}: {e}\n")
-        return None
-    gui.attach(obj, title, pixmap, pageClass)
-    doc.commitTransaction()
-    obj.ViewObject.Document.setEdit(obj.ViewObject, 0)
-    return obj
-
-
-class _Command:
-    def __init__(self, pixmap, menuText, toolTip):
-        self.resources = {"Pixmap": pixmap, "MenuText": menuText, "ToolTip": toolTip}
-
+class PlugCommand:
     def GetResources(self):
-        return self.resources
+        return {
+            "Pixmap": "CAM_Vcarve",
+            "MenuText": QT_TRANSLATE_NOOP("VCarveInlay", "V-carve Inlay Plug"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "VCarveInlay",
+                "Cut the plug that fits the selected V-carve in a new Job: the pocket's model and "
+                "stock, mirrored",
+            ),
+        }
 
     def IsActive(self):
         return _hasJob()
 
-
-class PlugCommand(_Command):
     def Activated(self):
+        """Make the plug's Job and the plug in it, the way CAM's commands make an operation, and
+        open its panel."""
         pocket = _selectedPocket()
         if pocket is None:
             return
-        from PathScripts import PathUtils
-
+        from Path.Main import Job as PathJob
+        from Path.Main.Gui import Job as PathJobGui
         from Path.Op import VcarvePlug as plug
+        from Path.Op.Gui import Vcarve as gui
         from Path.Op.Gui import VcarvePlug as gui_plug
 
-        own = PathUtils.findParentJob(pocket)
-        jobs = [j for j in PathUtils.GetJobs() if j != own]
-        if not jobs:
-            FreeCAD.Console.PrintWarning(
-                translate("VCarveInlay", "Make a second Job for the plug's board first.") + "\n"
-            )
+        title = translate("VCarveInlay", "V-carve Inlay Plug")
+
+        def createJob(name, models, template):
+            job = PathJob.Create(name, models, template)
+            job.ViewObject.Proxy = PathJobGui.ViewProvider(job.ViewObject)
+            job.ViewObject.addExtension("Gui::ViewProviderGroupExtensionPython")
+            return job
+
+        doc = FreeCAD.ActiveDocument
+        doc.openTransaction(title)
+        try:
+            job = plug.CreateJob(pocket, createJob)
+            obj = plug.Create("VcarvePlug", None, job, pocket=pocket)
+        except Exception as e:
+            doc.abortTransaction()
+            doc.recompute()
+            FreeCAD.Console.PrintError(f"{title}: {e}\n")
             return
-        if len(jobs) > 1:
-            # CAM's chooser picks the selected pocket's own Job
-            FreeCADGui.Selection.clearSelection()
-            job = PathUtils.UserInput.chooseJob(jobs)
-            if job is None:
-                return
-        else:
-            job = jobs[0]
-
-        def factory(name, obj=None, parentJob=None):
-            return plug.Create(name, obj, parentJob, pocket=pocket)
-
-        page = gui_plug.TaskPanelOpPage
-        _create("V-carve Inlay Plug", "VcarvePlug", factory, page, "CAM_Vcarve", job)
+        gui.attach(obj, title, "CAM_Vcarve", gui_plug.TaskPanelOpPage)
+        doc.commitTransaction()
+        doc.recompute()
+        obj.ViewObject.Document.setEdit(obj.ViewObject, 0)
 
 
 class Manipulator:
@@ -122,15 +100,5 @@ class Manipulator:
 
 
 if supported():
-    FreeCADGui.addCommand(
-        PLUG,
-        PlugCommand(
-            "CAM_Vcarve",
-            QT_TRANSLATE_NOOP("VCarveInlay", "V-carve Inlay Plug"),
-            QT_TRANSLATE_NOOP(
-                "VCarveInlay",
-                "Cut the plug that fits the selected V-carve, mirrored, in another Job's board",
-            ),
-        ),
-    )
+    FreeCADGui.addCommand(PLUG, PlugCommand())
     FreeCADGui.addWorkbenchManipulator(Manipulator())
