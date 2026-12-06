@@ -845,6 +845,7 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
             faces = self.collectFaces(obj)
 
             if faces:
+                self.commandlist.append(Path.Command("G0", {"Z": obj.ClearanceHeight.Value}))
                 self.commandlist.extend(self.buildCommandList(obj, faces))
             else:
                 Path.Log.error(

@@ -134,7 +134,8 @@ class TestUnits(InlayTestCase):
 
 class TestFlatBottom(InlayTestCase):
     def test_off_matches_core(self):
-        """With Flat Bottom off the copy posts what FreeCAD's V-carve posts."""
+        """With Flat Bottom off the copy posts what FreeCAD's V-carve posts, after a first move
+        to Clearance Height that FreeCAD's lacks until its fix is in."""
         job, op = self.pocketJob(flatBottom=False)
         core = CoreVcarve.Create("Core", parentJob=job)
         core.ToolController = op.ToolController
@@ -143,8 +144,12 @@ class TestFlatBottom(InlayTestCase):
         core.setExpression("FinalDepth", None)
         core.FinalDepth = op.FinalDepth
         self.doc.recompute()
+        first = op.Path.Commands[1]
+        self.assertEqual((first.Name, first.Parameters), ("G0", {"Z": op.ClearanceHeight.Value}))
         mine = [c.toGCode() for c in op.Path.Commands[1:]]
         theirs = [c.toGCode() for c in core.Path.Commands[1:]]
+        if theirs[:1] != mine[:1]:
+            theirs.insert(0, mine[0])
         self.assertEqual(mine, theirs)
 
     def test_surface(self):
