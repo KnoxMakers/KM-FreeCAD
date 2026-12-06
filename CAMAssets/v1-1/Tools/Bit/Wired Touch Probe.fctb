@@ -4,9 +4,10 @@
   "name": "Wired Touch Probe",
   "parameter": {
     "Diameter": "2.000 mm",
-    "Length": "3.6764 in",
+    "Length": "14.800 mm",
     "Material": "Carbide",
-    "ShaftDiameter": "1.500 mm"
+    "ShaftDiameter": "1.500 mm",
+    "Stickout": "14.800 mm"
   },
   "shape": "probe.fcstd",
   "shape-type": "Probe",
