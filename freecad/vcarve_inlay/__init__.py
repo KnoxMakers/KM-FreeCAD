@@ -37,6 +37,9 @@ PLUG_FLOOR_FRACTION = 1.0
 # room kept between the plug's top and the tallest ridge the pocket's floor passes leave, as a
 # fraction of the pocket's flat depth
 PLUG_RIDGE_CLEARANCE = 0.1
+# the plug's Boundary Offset leaves this much of the radius of the tool clearing its floor to
+# spare beyond the room it needs
+PLUG_BOUNDARY_EXTRA = 0.1
 
 # arc discretization for the Voronoi diagram, by the document's units: the pocket and the mirrored
 # plug must come out alike, so finer than FreeCAD V-carve's 0.25 mm

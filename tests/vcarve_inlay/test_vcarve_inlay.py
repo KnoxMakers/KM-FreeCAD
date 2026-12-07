@@ -15,6 +15,7 @@ import numpy
 
 import FreeCAD
 import Part
+import Path
 
 import fixtures
 import heightfield
@@ -23,6 +24,7 @@ from freecad.vcarve_inlay import PLUG_RIDGE_CLEARANCE
 from freecad.vcarve_inlay import FLOOR_STEP_OVER, documentIsImperial, flat, unitDefault
 from Path.Op import Vcarve as vcarve
 from Path.Op import VcarvePlug as plug
+from Path.Op import VcarveClearing as clearing
 
 CoreVcarve = fixtures.coreModule("Vcarve")
 
@@ -32,6 +34,7 @@ ANGLE = 60.0
 SCALE = 1.0 / math.tan(math.radians(ANGLE / 2))  # depth per unit of inscribed radius
 VBIT_RADIUS = 12.7 / 2
 CELL = 0.1
+SQUARE = [(0, 0), (40, 0), (40, 40), (0, 40), (0, 0)]
 TOLERANCE = 0.06  # grid sampling of a 60 degree wall: about cell / 2 * SCALE
 
 
@@ -65,12 +68,16 @@ class InlayTestCase(unittest.TestCase):
         self.doc.recompute()
         return job, op
 
-    def addClearing(self, job, op):
-        tc = fixtures.endmill(self.doc, number=len(job.Tools.Group) + 10)
+    def addClearing(self, job, op, diameter=3.175, pattern=None):
+        """Add an end mill of diameter to op's Clearing tools: (its clearing op, its radius)."""
+        tc = fixtures.endmill(self.doc, number=len(job.Tools.Group) + 10, diameter=diameter)
         job.Tools.Group = job.Tools.Group + [tc]
-        op.ClearingTool = tc
+        op.ClearingTools = op.ClearingTools + [tc]
+        cl = next(c for c in op.Proxy.clearingOps(op) if c.ToolController == tc)
+        if pattern is not None:
+            cl.ClearingPattern = pattern
         self.doc.recompute()
-        return op.Proxy.clearingOp(op), float(tc.Tool.Diameter) / 2
+        return cl, diameter / 2
 
     def checkFloor(self, op, surface, ridge):
         """Walls on the ideal surface, nothing below it, the floor within ridge of flat."""
@@ -117,6 +124,17 @@ class TestGeometry(InlayTestCase):
             # ends either sit on the floor's edge or stop at the outline's corners, at radius 0
             self.assertTrue(len(edges) > 0)
             self.assertLessEqual(len(far), len(outer), (radius, far))
+
+    def test_arc_slivers_straightened(self):
+        """An arc a hair long becomes a straight move; real arcs and whole circles stay."""
+        start = Path.Command("G1", {"X": 0.5, "Y": 0.0, "Z": 0.0})
+        # 0.04 degrees of a 0.5 mm circle: some readers take it for a whole one
+        end = (0.5 * math.cos(0.0007), 0.5 * math.sin(0.0007))
+        sliver = Path.Command("G3", {"X": end[0], "Y": end[1], "Z": 0.0, "I": -0.5, "J": 0.0})
+        quarter = Path.Command("G3", {"X": 0.0, "Y": 0.5, "Z": 0.0, "I": -end[0], "J": -end[1]})
+        whole = Path.Command("G3", {"X": 0.0, "Y": 0.5, "Z": 0.0, "I": 0.0, "J": -0.5})
+        names = [c.Name for c in vcarve._straightened([start, sliver, quarter, whole], 0.01)]
+        self.assertEqual(names, ["G1", "G1", "G3", "G3"])
 
 
 class TestUnits(InlayTestCase):
@@ -290,6 +308,16 @@ class TestClearing(InlayTestCase):
         """The end mill clears the floor first, never touches a wall, and the V-bit cuts less."""
         self.checkClearing("Offset")
 
+    def test_clearing_heights(self):
+        """In at Clearance Height, then Safe Height between regions: Clearance only at the ends."""
+        job, op = self.pocketJob()
+        clearing, _ = self.addClearing(job, op)
+        moves = [c for c in clearing.Path.Commands if c.Name in ("G0", "G1")]
+        self.assertEqual([sorted(c.Parameters) for c in moves[:3]], [["Z"], ["X", "Y"], ["Z"]])
+        self.assertEqual(moves[2].Parameters["Z"], clearing.SafeHeight.Value)
+        up = [c for c in moves if c.Parameters.get("Z") == clearing.ClearanceHeight.Value]
+        self.assertEqual([moves.index(c) for c in up], [0, len(moves) - 1])
+
     def test_clearing_zigzag(self):
         """The same with zigzag lines and a pass around the edge."""
         self.checkClearing("ZigZagOffset")
@@ -297,10 +325,9 @@ class TestClearing(InlayTestCase):
     def checkClearing(self, pattern, floorPattern="ZigZagOffset"):
         job, op = self.pocketJob()
         alone = cutLength(op.Path)
-        op.ClearingPattern = pattern
         op.FloorPattern = floorPattern
-        cl, radius = self.addClearing(job, op)
-        self.assertEqual(cl.ToolController, op.ClearingTool)
+        cl, radius = self.addClearing(job, op, pattern=pattern)
+        self.assertEqual(cl.ToolController, op.ClearingTools[0])
         ops = job.Operations.Group
         self.assertEqual(ops.index(cl), ops.index(op) - 1)
         self.assertAlmostEqual(cl.FinalDepth.Value, TOP - DEPTH, places=4)
@@ -324,7 +351,7 @@ class TestClearing(InlayTestCase):
         self.assertGreater(highest, 0.0)
 
     def test_clearing_follows(self):
-        """The clearing operation follows its V-carve's name, switch and tool, and goes when the
+        """The clearing operation follows its V-carve's name, switch and tool, and goes when its
         Clearing tool or Flat Bottom does."""
         job, op = self.pocketJob()
         cl, _ = self.addClearing(job, op)
@@ -333,15 +360,77 @@ class TestClearing(InlayTestCase):
         self.assertEqual(cl.Label, "Letters clearing")
         self.assertFalse(cl.Active)
         name = cl.Name
-        op.ClearingTool = None
+        op.ClearingTools = []
         self.assertIsNone(self.doc.getObject(name))
         cl, _ = self.addClearing(job, op)
         name = cl.Name
         op.FlatBottom = False
         self.assertIsNone(self.doc.getObject(name))
 
+    def test_two_tools(self):
+        """Clearing tools run largest first, each in its own operation before the V-carve; the
+        smaller one cuts only where the larger one could not fit, and the V-bit has less left than
+        after the larger one alone."""
+        job, op = self.pocketJob()
+        small, _ = self.addClearing(job, op, diameter=1.5)
+        smallAlone = cutLength(small.Path)
+        big, _ = self.addClearing(job, op, diameter=6)
+        self.assertEqual(op.Proxy.clearingOps(op), [big, small])
+        ops = job.Operations.Group
+        self.assertEqual(ops[ops.index(op) - 2 : ops.index(op)], [big, small])
+        self.assertEqual([c.Label for c in (big, small)], ["Flat clearing 1", "Flat clearing 2"])
+        self.assertLess(cutLength(small.Path), smallAlone / 2)
+        vbitBoth = cutLength(op.Path)
+
+        grid = self.grid()
+        ideal, inside, d = self.ideal(grid)
+        cut = numpy.minimum(
+            heightfield.cut(grid, big.Path, TOP, 3, 0.0, 3),
+            heightfield.cut(grid, small.Path, TOP, 0.75, 0.0, 0.75),
+        )
+        self.assertLess((ideal - cut)[d > CELL].max(), TOLERANCE, "an end mill cut a wall")
+        surface = numpy.minimum(cut, self.vcut(grid, op))
+        self.checkFloor(op, surface, op.FloorLeftover.Value)
+
+        op.ClearingTools = [big.ToolController]
+        self.assertEqual(op.Proxy.clearingOps(op), [big])
+        self.assertEqual(big.Label, "Flat clearing")
+        self.doc.recompute()
+        self.assertLess(vbitBoth, cutLength(op.Path))
+
+    def test_rest_reaches_corners(self):
+        """The smaller tool's region leaves it room to clear all the larger one left in a corner:
+        together they clear as much as the smaller one alone could."""
+        square = Part.Face(Part.makePolygon([FreeCAD.Vector(x, y, 0) for x, y in SQUARE]))
+        big, small = 6.0, 1.5
+        bigCleared = clearing.clearedArea(square, big / 2)
+        region = flat.rest(square, [bigCleared], small)
+        both = flat.makeArea(bigCleared.getShape())
+        both.add(clearing.clearedArea(region, small / 2).getShape())
+        alone = clearing.clearedArea(square, small / 2).getShape()
+        self.assertAlmostEqual(both.getShape().Area, alone.Area, delta=alone.Area * 1e-4)
+
+    def test_stays_on_floor(self):
+        """Between cuts on the cleared floor the V-bit feeds straight across it, not up to Safe
+        Height and back down, unless the line would leave the floor; nothing is cut below it."""
+        job, op = self.pocketJob()
+        cl, radius = self.addClearing(job, op, diameter=1.5)
+        floor = op.Proxy.flatRegions(op)[0]
+        pos, hops = None, []
+        for a, b in zip(op.Path.Commands, op.Path.Commands[1:]):
+            if a.Name == "G0" and b.Name == "G1" and pos is not None:
+                hops.append((pos, vcarve._moved(vcarve._moved(pos, a), b)))
+            if a.Name != "G0":
+                pos = vcarve._moved(pos, a)
+        level = [(a, b) for a, b in hops if abs(a.z - b.z) < 1e-6 and a.z < TOP - DEPTH + 1e-6]
+        self.assertFalse([h for h in level if vcarve._onFloor(floor, *h, op.Tolerance)])
+
+        grid = self.grid()
+        mill = heightfield.cut(grid, cl.Path, TOP, radius, 0.0, radius)
+        self.checkFloor(op, numpy.minimum(mill, self.vcut(grid, op)), op.FloorLeftover.Value)
+
     def test_rest_machining(self):
-        """A plain Pocket before the V-carve counts as cleared, with RestMachining on."""
+        """A plain Pocket before the V-carve counts as cleared; not once it is turned off."""
         job, op = self.pocketJob()
         tc = fixtures.endmill(self.doc, number=7)
         job.Tools.Group = job.Tools.Group + [tc]
@@ -353,10 +442,11 @@ class TestClearing(InlayTestCase):
         pocket.FinalDepth = TOP - DEPTH
         pocket.ExtraOffset = DEPTH / SCALE  # shrinks it onto the flat floor
         job.Operations.Group = [pocket, op]
-        op.RestMachining = False
+        pocket.Active = False
         self.doc.recompute()
         alone = cutLength(op.Path)
-        op.RestMachining = True
+        pocket.Active = True
+        op.touch()
         self.doc.recompute()
         self.assertLess(cutLength(op.Path), alone)
         grid = self.grid()
@@ -422,7 +512,8 @@ class TestPlug(InlayTestCase):
 
     def test_create_job(self):
         """The plug's own Job: the pocket Job's models and stock mirrored about the design's
-        center line, its tool controllers, and a plug on its V-bit that fits."""
+        center line, the Mirrors its models and gone with it, its tool controllers, and a plug on
+        its V-bit that fits."""
         pocketJob, pocket = self.pocketJob()
         pocketJob.Tools.Group = [fixtures.endmill(self.doc)] + pocketJob.Tools.Group
         pocketJob.Stock.ExtXneg = 2
@@ -430,6 +521,8 @@ class TestPlug(InlayTestCase):
         self.doc.recompute()
         job = plug.CreateJob(pocket)
         models = job.Proxy.baseObjects(job)
+        # the Mirrors are the Job's models themselves, no clones of them
+        self.assertEqual(models, job.Model.Group)
         self.assertTrue(all(m.TypeId == "Part::Mirroring" for m in models))
         design = models[1].Shape.BoundBox
         self.assertAlmostEqual(design.XMin, 0, places=6)
@@ -445,6 +538,143 @@ class TestPlug(InlayTestCase):
         self.doc.recompute()
         grid = self.grid()
         self.checkFit(grid, pocket, op, self.vcut(grid, pocket), self.vcut(grid, op))
+        # and they go with the Job
+        names = [m.Name for m in models]
+        job.Proxy.onDelete(job, ())
+        self.doc.removeObject(job.Name)
+        self.assertEqual([n for n in names if self.doc.getObject(n) is not None], [])
+
+    def test_create_job_reopened(self):
+        """In a reopened file the plug's bits still get what the pocket's bits passed through from
+        their shapes, such as the stickout, which the Job template leaves out on 26.3."""
+        _, pocket = self.pocketJob()
+        bit = pocket.ToolController.Tool
+        if not hasattr(bit, "Stickout"):  # 26.3 passes it through from the bit's shape, as text
+            bit.addProperty("App::PropertyString", "Stickout", "Shape", "From the shape: Stickout")
+        bit.Stickout = "1.125 in"
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = os.path.join(folder.name, "pocket.FCStd")
+        name = pocket.Name
+        self.doc.saveAs(path)
+        FreeCAD.closeDocument(self.doc.Name)
+        self.doc = FreeCAD.openDocument(path)
+        pocket = self.doc.getObject(name)
+        job = plug.CreateJob(pocket)
+        number = pocket.ToolController.ToolNumber
+        copy = next(tc for tc in job.Tools.Group if tc.ToolNumber == number).Tool
+        self.assertEqual(copy.Stickout, pocket.ToolController.Tool.Stickout)
+
+    def test_create_job_moved(self):
+        """The plug's Job mirrors the pocket Job's own copy of the design, moved and scaled as it
+        is there, and the plug gets the pocket's clearing end mills, their settings and its
+        V-carve settings."""
+        pocketJob, pocket = self.pocketJob()
+        clone = next(m for m in pocketJob.Model.Group if "PocketDesign" in m.Label)
+        # scaled the same in Z, as uneven scales make B-spline faces, and moved back down to TOP
+        clone.Scale = FreeCAD.Vector(1.5, 1.5, 1.5)
+        clone.Placement.Base = FreeCAD.Vector(7, 3, -TOP / 2)
+        pocket.BaseShapes = [clone]
+        rough, _ = self.addClearing(pocketJob, pocket, diameter=6)
+        self.addClearing(pocketJob, pocket)
+        rough.ClearingStepOver = 30
+        pocket.FloorPattern = "Offset"
+        pocket.FloorAngle = 30
+        pocket.FinishingPass = True
+        self.doc.recompute()
+        job = plug.CreateJob(pocket)
+        op = plug.Create("Plug", parentJob=job, pocket=pocket)
+        self.doc.recompute()
+        mirrored = next(m for m in job.Model.Group if "PocketDesign" in m.Label).Shape.BoundBox
+        box = clone.Shape.BoundBox
+        for a, b in (
+            (mirrored.XMin, box.XMin),
+            (mirrored.XMax, box.XMax),
+            (mirrored.YMin, box.YMin),
+        ):
+            self.assertAlmostEqual(a, b, places=6)
+        numbers = lambda ops: [c.ToolController.ToolNumber for c in ops]  # noqa: E731
+        theirs, mine = pocket.Proxy.clearingOps(pocket), op.Proxy.clearingOps(op)
+        self.assertEqual(numbers(mine), numbers(theirs))
+        self.assertTrue(all(c.ToolController in job.Tools.Group for c in mine))
+        self.assertEqual([c.ClearingStepOver for c in mine], [30, 40])
+        self.assertEqual(op.FloorPattern, "Offset")
+        self.assertEqual(op.FloorAngle.Value, 30)
+        self.assertTrue(op.FinishingPass)
+
+    def test_boundary_offset(self):
+        """Boundary Offset is measured from the stock's edges, 0 at them, and starts a little past
+        the end mill's radius. The edge is open: the end mill clears out to it, and near it the
+        V-bit only cleans the floor's corners."""
+        pocketJob, pocket = self.pocketJob()
+        _, radius = self.addClearing(pocketJob, pocket)
+        job = plug.CreateJob(pocket)
+        op = plug.Create("Plug", parentJob=job, pocket=pocket)
+        self.doc.recompute()
+        corner = radius * (1 - math.sqrt(0.5))
+        self.assertGreaterEqual(op.OpBoundaryOffset.Value, corner)
+        self.assertAlmostEqual(op.BoundaryOffset.Value, op.OpBoundaryOffset.Value)
+        clearing = op.Proxy.clearingOps(op)[0]
+        stock = job.Stock.Shape.BoundBox
+        # the end mill reaches the stock's corners, so the V-bit has nothing left out there
+        cuts = [c for c in op.Path.Commands if c.Name != "G0" and "X" in c.Parameters]
+        self.assertGreater(min(c.Parameters["X"] for c in cuts), stock.XMin + radius)
+        # typing a value takes the expression away
+        op.setExpression("BoundaryOffset", None)
+        for offset in (0, 2, -2):
+            op.BoundaryOffset = offset
+            self.doc.recompute()
+            edge = stock.XMin - offset
+            self.assertAlmostEqual(clearing.Path.BoundBox.XMin, edge + radius, places=2)
+            wall = (op.StartDepth.Value - op.FinalDepth.Value) * math.tan(math.radians(ANGLE / 2))
+            cuts = [c for c in op.Path.Commands if c.Name != "G0" and "X" in c.Parameters]
+            self.assertGreaterEqual(min(c.Parameters["X"] for c in cuts), edge - 1e-6)
+            near = [c.Parameters["Z"] for c in cuts if c.Parameters["X"] < edge + wall]
+            self.assertAlmostEqual(max(near, default=op.FinalDepth.Value), op.FinalDepth.Value)
+
+    def test_boundary_offset_follows_tools(self):
+        """Boundary Offset follows the largest clearing tool: wide enough for it to run between
+        the design and the open edge all the way round."""
+        pocketJob, pocket = self.pocketJob()
+        self.addClearing(pocketJob, pocket, diameter=1.5)
+        job = plug.CreateJob(pocket)
+        op = plug.Create("Plug", parentJob=job, pocket=pocket)
+        self.doc.recompute()
+        small = op.BoundaryOffset.Value
+        tc = fixtures.endmill(self.doc, number=20, diameter=12)
+        job.Tools.Group = job.Tools.Group + [tc]
+        op.ClearingTools = op.ClearingTools + [tc]
+        self.doc.recompute()
+        self.assertGreater(op.BoundaryOffset.Value, small)
+        self.assertAlmostEqual(op.BoundaryOffset.Value, op.OpBoundaryOffset.Value)
+        big = op.Proxy.clearingOps(op)[0]
+        self.assertAlmostEqual(float(big.ToolController.Tool.Diameter), 12)
+        # it runs right round: its passes reach every side of the stock
+        box, stock = big.Path.BoundBox, job.Stock.Shape.BoundBox
+        for low, high in ((box.XMin, stock.XMin), (box.YMin, stock.YMin)):
+            self.assertLess(low, high + 6)
+        for high, edge in ((box.XMax, stock.XMax), (box.YMax, stock.YMax)):
+            self.assertGreater(high, edge - 6)
+
+    def test_smaller_tool_stays_on_stock(self):
+        """Past the stock's edges there is nothing to clean up: the smaller clearing tool leaves
+        the corners of the open edge the larger one cannot reach."""
+        pocketJob, pocket = self.pocketJob()
+        small, smallRadius = self.addClearing(pocketJob, pocket, diameter=1.5)
+        self.addClearing(pocketJob, pocket, diameter=6)
+        job = plug.CreateJob(pocket)
+        op = plug.Create("Plug", parentJob=job, pocket=pocket)
+        self.doc.recompute()
+        stock = job.Stock.Shape.BoundBox
+        small = op.Proxy.clearingOps(op)[-1]
+        self.assertAlmostEqual(float(small.ToolController.Tool.Diameter), 2 * smallRadius)
+        cuts = [c.Parameters for c in small.Path.Commands if c.Name != "G0" and "X" in c.Parameters]
+        self.assertTrue(cuts)
+        reach = smallRadius + 1e-6
+        for axis, low, high in (("X", stock.XMin, stock.XMax), ("Y", stock.YMin, stock.YMax)):
+            values = [c[axis] for c in cuts if axis in c]
+            self.assertGreaterEqual(min(values), low - reach)
+            self.assertLessEqual(max(values), high + reach)
 
     def checkFit(self, grid, pocket, op, pocketSurface, plugSurface):
         start = TOP - op.StartDepth.Value

@@ -10,6 +10,7 @@ The plug gets a Job of its own: the pocket Job's models and stock mirrored the s
 toolpath lands on the mirrored design."""
 
 import json
+import math
 import os
 import tempfile
 
@@ -24,11 +25,13 @@ from PathScripts import PathUtils
 from PySide.QtCore import QT_TRANSLATE_NOOP
 
 from freecad.vcarve_inlay import (
+    PLUG_BOUNDARY_EXTRA,
     PLUG_FLOOR_FRACTION,
     PLUG_RIDGE_CLEARANCE,
     PLUG_START_FRACTION,
     flat,
 )
+from Path.Op import VcarveClearing as clearing
 from Path.Op.Vcarve import ObjectVcarve, _Geometry
 
 translate = FreeCAD.Qt.translate
@@ -61,10 +64,23 @@ class ObjectVcarvePlug(ObjectVcarve):
                 "Inlay",
                 QT_TRANSLATE_NOOP(
                     "App::Property",
-                    "Cut the background this far around the design; 0 cuts it out to the edges "
-                    "of the stock, otherwise saw the plug off along the boundary before gluing",
+                    "Clear the background this far past the stock's edges; 0 stops at the edges, "
+                    "less than 0 stays inside them. The edge is open: the V-bit cuts no wall there",
                 ),
             )
+        if not hasattr(obj, "OpBoundaryOffset"):
+            obj.addProperty(
+                "App::PropertyDistance",
+                "OpBoundaryOffset",
+                "Op Values",
+                QT_TRANSLATE_NOOP(
+                    "App::Property",
+                    "Boundary Offset worked out for the largest tool clearing the floor: room to "
+                    "run between the design and the open edge all the way round and to reach the "
+                    "stock's corners",
+                ),
+            )
+        obj.setEditorMode("OpBoundaryOffset", 1)  # read-only
         obj.FlatBottom = True
         obj.setEditorMode("FlatBottom", 2)  # hide: a plug always has a floor
 
@@ -91,35 +107,64 @@ class ObjectVcarvePlug(ObjectVcarve):
                 return base.Base.x
         return designCenterX(design)
 
-    def collectFaces(self, obj):
+    def _design(self, obj, top):
+        """The pocket's design turned over onto the plug at height top, or None."""
         pocket = obj.Pocket
-        if pocket is None:
-            return []
-        design = pocket.Proxy.collectFaces(pocket)
+        design = pocket.Proxy.collectFaces(pocket) if pocket is not None else []
         if not design:
-            return []
-        top = self._top(obj)
+            return None
         center = FreeCAD.Vector(self._mirrorX(obj, design), 0, 0)
-        mirrored = Part.makeCompound(
+        return Part.makeCompound(
             [flat.atZ(f.mirror(center, FreeCAD.Vector(1, 0, 0)), top) for f in design]
         )
 
-        if obj.BoundaryOffset.Value > 0:
-            boundary = flat.offset(mirrored, obj.BoundaryOffset.Value)
-        else:
-            # out past the stock's edges far enough that the floor reaches them
-            stock = PathUtils.findParentJob(obj).Stock.Shape.BoundBox
-            tool = obj.ToolController.Tool
-            geom = _Geometry.FromTool(tool, obj.StartDepth.Value, obj.FinalDepth.Value)
-            margin = (geom.start - geom.stop) / geom.scale + float(tool.Diameter)
-            corners = [
-                FreeCAD.Vector(stock.XMin - margin, stock.YMin - margin, top),
-                FreeCAD.Vector(stock.XMax + margin, stock.YMin - margin, top),
-                FreeCAD.Vector(stock.XMax + margin, stock.YMax + margin, top),
-                FreeCAD.Vector(stock.XMin - margin, stock.YMax + margin, top),
-            ]
-            boundary = Part.Face(Part.makePolygon(corners + corners[:1]))
+    def collectFaces(self, obj):
+        top = self._top(obj)
+        mirrored = self._design(obj, top)
+        if mirrored is None:
+            return []
+        boundary = Part.Face(self._boundary(obj, top))
         return flat.difference(boundary, mirrored).Faces
+
+    def _boundary(self, obj, top):
+        """The outer edge of the background, Boundary Offset past the stock's edges and out by
+        the wall the V-bit would cut there: it is open, so the floor runs out to the offset."""
+        geom = self.geometry(obj, None)
+        d = obj.BoundaryOffset.Value + (geom.start - geom.stop) / geom.scale
+        stock = PathUtils.findParentJob(obj).Stock.Shape.BoundBox
+        return Part.makePolygon(_corners(stock, d, top))
+
+    def openBoundary(self, obj):
+        return self._boundary(obj, self._top(obj))
+
+    def material(self, obj, z):
+        # past the stock's edges there is nothing to cut: the V-bit leaves it to the end mill
+        stock = PathUtils.findParentJob(obj).Stock.Shape.BoundBox
+        return Part.Face(Part.makePolygon(_corners(stock, 0, z)))
+
+    def _boundaryOffset(self, obj):
+        """How far past the stock's edges the largest tool clearing the floor needs the open edge:
+        far enough to run between the design's walls and the edge all the way round, and to
+        reach the stock's corners from the edge's square corners, plus a little."""
+        ops = [op for op in self.clearingOps(obj) if op.Active and op.ToolController]
+        radius = float(ops[0].ToolController.Tool.Diameter) / 2 if ops else self.floorRadius(obj)
+        design = self._design(obj, self._top(obj))
+        if design is None:
+            return radius * (1 + PLUG_BOUNDARY_EXTRA)
+        geom = self.geometry(obj, None)
+        wall = (geom.start - geom.stop) / geom.scale
+        box, stock = design.BoundBox, PathUtils.findParentJob(obj).Stock.Shape.BoundBox
+        gap = (
+            min(
+                box.XMin - stock.XMin,
+                stock.XMax - box.XMax,
+                box.YMin - stock.YMin,
+                stock.YMax - box.YMax,
+            )
+            - wall
+        )
+        corner = radius * (1 - math.sqrt(0.5))
+        return max(2 * radius - gap, corner) + radius * PLUG_BOUNDARY_EXTRA
 
     def geometry(self, obj, faces):
         stepDown = abs(obj.StepDown.Value)
@@ -140,6 +185,9 @@ class ObjectVcarvePlug(ObjectVcarve):
         room = depth - obj.Pocket.FloorLeftover.Value - depth * PLUG_RIDGE_CLEARANCE
         obj.OpStartDepth = top - min(depth * PLUG_START_FRACTION, room)
         obj.OpFinalDepth = obj.OpStartDepth.Value - depth * PLUG_FLOOR_FRACTION
+        offset = self._boundaryOffset(obj)
+        if not Path.Geom.isRoughly(obj.OpBoundaryOffset.Value, offset):
+            obj.OpBoundaryOffset = offset
 
     def opSetDefaultValues(self, obj, job):
         self.opUpdateDepths(obj)
@@ -182,6 +230,13 @@ class ObjectVcarvePlug(ObjectVcarve):
                     translate("VCarveInlay", "%s: its V-bit's %s differs from the pocket's")
                     % (obj.Label, prop)
                 )
+
+
+def _corners(box, d, z):
+    """The closed outline of box grown by d in XY, at z."""
+    xs, ys = (box.XMin - d, box.XMax + d), (box.YMin - d, box.YMax + d)
+    corners = [FreeCAD.Vector(xs[i], ys[j], z) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))]
+    return corners + corners[:1]
 
 
 def designCenterX(design):
@@ -228,7 +283,10 @@ def CreateJob(pocket, create=PathJob.Create):
         raise ValueError(translate("VCarveInlay", "%s has no design to fit") % pocket.Label)
     doc = source.Document
     x = designCenterX(design)
-    models = [_mirror(doc, base, x) for base in source.Proxy.baseObjects(source)]
+    # the Job's own copies of its models, scaled and placed as they are in it
+    models = [_mirror(doc, model, x) for model in source.Model.Group]
+    for model, base in zip(models, source.Proxy.baseObjects(source)):
+        model.Label = translate("VCarveInlay", "%s mirrored") % base.Label
 
     attrs = source.Proxy.templateAttrs(source)
     attrs[PathJob.JobTemplate.ToolController] = [
@@ -244,6 +302,17 @@ def CreateJob(pocket, create=PathJob.Create):
             json.dump(source.Proxy.setupSheet.encodeTemplateAttributes(attrs), fp)
         job = create("Job", models, template)
 
+    # each Mirror is the Job's model itself, kept in its Model group and taken down with the Job,
+    # rather than hidden behind a clone of it
+    for clone in list(job.Model.Group):
+        mirror = next((m for m in models if m in (getattr(clone, "Objects", None) or [])), None)
+        if mirror is not None:
+            job.Model.removeObject(clone)
+            doc.removeObject(clone.Name)
+            mirror.addProperty("App::PropertyString", "PathResource")
+            mirror.PathResource = "Model"
+            job.Model.addObject(mirror)
+
     if stock is None:
         solid = source.Stock.Objects[0] if getattr(source.Stock, "Objects", None) else source.Stock
         old = job.Stock
@@ -251,8 +320,42 @@ def CreateJob(pocket, create=PathJob.Create):
         PathStock.SetupStockObject(job.Stock, PathStock.StockType.Unknown)
         job.Stock.Proxy.execute(job.Stock)
         doc.removeObject(old.Name)
+    for tc in source.Tools.Group:
+        copy = _jobController(job, tc)
+        if copy is not None:
+            _copyPassedThrough(tc.Tool, copy.Tool)
     job.Label = translate("VCarveInlay", "%s Plug") % source.Label
     return job
+
+
+def _copyPassedThrough(bit, copy):
+    """Give copy the properties bit's shape passed through that the Job template left out, such as
+    the tool holder and stickout on 26.3, so the plug's tools are the pocket's."""
+    for name in bit.PropertiesList:
+        if not hasattr(copy, name) and bit.getGroupOfProperty(name) == "Shape":
+            kind, doc = bit.getTypeIdOfProperty(name), bit.getDocumentationOfProperty(name)
+            copy.addProperty(kind, name, "Shape", doc)
+            setattr(copy, name, getattr(bit, name))
+
+
+# the pocket's settings the plug cuts with too
+POCKET_SETTINGS = (
+    "StepDown",
+    "FloorPattern",
+    "FloorAngle",
+    "FloorStepOver",
+    "OptimizeMovements",
+    "FinishingPass",
+    "FinishingPassZOffset",
+    "Discretize",
+    "Colinear",
+    "Tolerance",
+)
+
+
+def _jobController(job, tc):
+    """The controller of job with tc's tool number: its copy in a Job from CreateJob."""
+    return next((c for c in job.Tools.Group if c.ToolNumber == tc.ToolNumber), None)
 
 
 def Create(name, obj=None, parentJob=None, pocket=None):
@@ -262,10 +365,22 @@ def Create(name, obj=None, parentJob=None, pocket=None):
     obj.Proxy = ObjectVcarvePlug(obj, name, parentJob)
     if pocket is not None:
         obj.Pocket = pocket
-        # the Job's controller with the pocket's tool number: its copy in a Job from CreateJob
-        number = pocket.ToolController.ToolNumber
-        for tc in obj.Proxy.job.Tools.Group:
-            if tc.ToolNumber == number:
-                obj.ToolController = tc
+        job = obj.Proxy.job
+        obj.ToolController = _jobController(job, pocket.ToolController) or obj.ToolController
+        for prop in POCKET_SETTINGS:
+            if hasattr(pocket, prop):
+                setattr(obj, prop, getattr(pocket, prop))
+        # the pocket's end mills, each with its settings; setting them makes the clearing ops
+        tools = [_jobController(job, tc) for tc in pocket.ClearingTools]
+        obj.ClearingTools = [tc for tc in tools if tc is not None]
+        theirs = {op.ToolController.ToolNumber: op for op in pocket.Proxy.clearingOps(pocket)}
+        for op in obj.Proxy.clearingOps(obj):
+            source = theirs.get(op.ToolController.ToolNumber)
+            if source is not None:
+                for prop in clearing.SETTINGS:
+                    setattr(op, prop, getattr(source, prop))
         obj.Proxy.opUpdateDepths(obj)
+        obj.BoundaryOffset = obj.OpBoundaryOffset
+        # follows the clearing tools; typing a value takes the expression away
+        obj.setExpression("BoundaryOffset", "OpBoundaryOffset")
     return obj

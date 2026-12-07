@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Billy Huddleston <billy@ivdc.com>
 
 """Task panel for the inlay plug: the V-carve page without the Flat Bottom switch (a plug always
-has a floor), plus the pocket it fits and how far around the design to cut."""
+has a floor), plus the pocket it fits and how far past the stock to cut."""
 
 import FreeCAD
 import FreeCADGui
@@ -52,8 +52,8 @@ class TaskPanelOpPage(gui_vcarve.TaskPanelOpPage):
         form.boundaryOffset.setToolTip(
             translate(
                 "VCarveInlay",
-                "Cut the background this far around the design; 0 cuts it out to the edges of "
-                "the stock, otherwise saw the plug off along the boundary before gluing",
+                "Clear the background this far past the stock's edges; 0 stops at the edges, less "
+                "than 0 stays inside them. The edge is open: the V-bit cuts no wall there",
             )
         )
         layout.insertRow(1, translate("VCarveInlay", "Boundary offset"), form.boundaryOffset)

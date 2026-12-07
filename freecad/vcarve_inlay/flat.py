@@ -11,6 +11,12 @@ import Path
 
 from PathScripts import PathUtils
 
+# leftovers thinner than this fraction of the tool's diameter are not worth a pass
+REST_THINNEST = 0.1
+
+# how far apart Path.Area takes two points to be the same
+AREA_ACCURACY = Path.Area.getDefaultParams()["Accuracy"]
+
 # Path.Area enum values (AreaParams.h)
 AREA_DIFFERENCE = 1
 AREA_INTERSECTION = 2
@@ -21,7 +27,7 @@ POCKET_OFFSET = 2
 CROSSING_STEPS = 30
 
 
-def _area(shape):
+def makeArea(shape):
     area = Path.Area()
     # the shape's own plane: PathUtils.makeWorkplane sits 1e-7 below a face with B-spline edges,
     # and Area then skips the face as not coplanar
@@ -32,26 +38,65 @@ def _area(shape):
 
 def offset(shape, distance):
     """offset(shape, distance) ... the faces of shape grown by distance (negative shrinks)."""
-    return _area(shape).makeOffset(offset=distance)
+    return makeArea(shape).makeOffset(offset=distance)
 
 
 def difference(shape, minus):
     """difference(shape, minus) ... the faces of shape with the faces of minus taken out."""
     if minus.isNull() or not minus.Faces:
         return shape
-    area = _area(shape)
+    area = makeArea(shape)
     area.add(minus, op=AREA_DIFFERENCE)
     return area.getShape()
 
 
-def rest(shape, clearedAreas, diameter):
-    """rest(shape, clearedAreas, diameter) ... what a tool of diameter still has to cut of the
-    faces of shape once clearedAreas (Path.Area) are cut, or None if nothing; CAM's own rest
-    machining."""
-    restArea = _area(shape).getRestArea(clearedAreas, diameter)
-    wires = [] if restArea is None else restArea.getShape().Wires
-    # Area hands back outlines; an outline inside another is a hole
-    return Part.makeFace(wires, "Part::FaceMakerBullseye") if wires else None
+def common(shape, other):
+    """common(shape, other) ... the faces of shape inside the faces of other."""
+    area = makeArea(shape)
+    area.add(other, op=AREA_INTERSECTION)
+    return area.getShape()
+
+
+def rest(shape, clearedAreas, diameter, inner=None, material=None):
+    """rest(shape, clearedAreas, diameter, inner, material) ... the faces of shape a tool of
+    diameter still has to cut once clearedAreas (Path.Area or shapes) are cut, or None if nothing:
+    what is left inside the faces of material if given, only the pieces reaching into the faces of
+    inner if given, grown by the tool's diameter so it can get at it, inside shape.
+    Path.Area.getRestArea is slow on long paths and crashes on areas not made from a path."""
+    z = shape.BoundBox.ZMax
+    left = makeArea(shape)
+    for cleared in clearedAreas:
+        faces = cleared.getShape() if hasattr(cleared, "getShape") else cleared
+        if not faces.Faces and faces.Wires:
+            # CAM's cleared areas hand back outlines; an outline inside another is a hole
+            faces = Part.makeFace(faces.Wires, "Part::FaceMakerBullseye")
+        if faces.Faces:
+            left.add(atZ(faces, z), op=AREA_DIFFERENCE)
+    left = left.getShape()
+    # shrinking and growing back misses edges by a hair: drop leftovers that thin
+    thin = diameter * REST_THINNEST / 2
+    left = offset(left, -thin) if left.Faces else left
+    if not left.Faces:
+        return None
+    left = offset(left, thin)
+    if material is not None:
+        left = common(left, atZ(material, z))
+        if not left.Faces:
+            return None
+    if inner is not None:
+        reaching = common(left, atZ(inner, z)).Faces if inner.Faces else []
+        points = [f.Vertexes[0].Point for f in reaching]
+        # Area's faces can come back turned over; whole pieces, holes in them, from the outlines
+        pieces = Part.makeFace(left.Wires, "Part::FaceMakerBullseye").Faces
+        # Area puts the corners of the common back on its own arcs, a hair off
+        pieces = [f for f in pieces if any(f.isInside(p, thin, True) for p in points)]
+        if not pieces:
+            return None
+        left = Part.makeCompound(pieces)
+    # room for the whole tool beside every bit of it: a pass whose edge reaches a point runs
+    # up to a diameter away
+    region = common(offset(left, diameter), shape)
+    return region if region.Faces else None
 
 
 def farthestInside(region, shape):
@@ -62,7 +107,7 @@ def farthestInside(region, shape):
         mid = (lo + hi) / 2
         inner = offset(shape, -mid)
         if inner.Faces:
-            area = _area(inner)
+            area = makeArea(inner)
             area.add(region, op=AREA_INTERSECTION)
             if area.getShape().Faces:
                 lo = mid
@@ -74,7 +119,7 @@ def farthestInside(region, shape):
 def pocket(shape, toolRadius, stepover, mode=POCKET_OFFSET, angle=0.0):
     """pocket(shape, toolRadius, stepover, mode, angle) ... passes clearing the faces of shape;
     zigzag lines run at angle degrees."""
-    area = _area(shape)
+    area = makeArea(shape)
     return area.makePocket(mode=mode, tool_radius=toolRadius, stepover=stepover, angle=angle)
 
 
@@ -124,6 +169,21 @@ def _crossing(edge, p0, p1, radius):
         else:
             hi = mid
     return (lo + hi) * 0.5
+
+
+def onOpening(points, opening, face):
+    """onOpening(points, opening, face) ... whether points (in XY) are all nearer opening, an open
+    edge of face, than its other edges: a cut there would make a wall where there is none."""
+    others = [w for w in face.Wires if w.distToShape(opening)[0] > Path.Geom.Tolerance]
+    if not others:
+        return True
+    others = Part.makeCompound(others)
+    z = face.BoundBox.ZMax
+    for p in points:
+        v = Part.Vertex(FreeCAD.Vector(p.x, p.y, z))
+        if v.distToShape(opening)[0] >= v.distToShape(others)[0] - Path.Geom.Tolerance:
+            return False
+    return True
 
 
 def trimmedMedial(wires, radius, depthAt, deflection):

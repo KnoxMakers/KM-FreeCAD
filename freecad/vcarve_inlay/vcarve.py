@@ -40,7 +40,6 @@ from Path.Op import Util as PathOpUtil
 
 from Path.Op import VcarveClearing as clearing
 from freecad.vcarve_inlay import (
-    CLEARING_STEP_OVER,
     DISCRETIZE,
     FLOOR_STEP_OVER,
     ZIGZAG_ANGLE,
@@ -136,6 +135,60 @@ def _collectVoronoiWires(vd):
         if len(vertex[vLast]) == 0:
             knots = [v for v in knots if v != vLast]
     return wires
+
+
+def _moved(pos, command):
+    """Where command leaves the tool, from pos (None before the first move)."""
+    p = command.Parameters
+    if not any(k in p for k in "XYZ"):
+        return pos
+    base = FreeCAD.Vector(0, 0, 0) if pos is None else pos
+    return FreeCAD.Vector(p.get("X", base.x), p.get("Y", base.y), p.get("Z", base.z))
+
+
+def _straightened(pathlist, tolerance):
+    """pathlist with arcs that keep within tolerance of a straight line made straight: the slivers
+    of arcs Area leaves where offsets meet, a hair long, which some readers take for whole
+    circles."""
+    result, pos = [], None
+    for command in pathlist:
+        end = _moved(pos, command)
+        if command.Name in ("G2", "G3") and pos is not None:
+            p = command.Parameters
+            cx, cy = pos.x + p.get("I", 0.0), pos.y + p.get("J", 0.0)
+            radius = math.hypot(pos.x - cx, pos.y - cy)
+            sweep = (math.atan2(end.y - cy, end.x - cx) - math.atan2(pos.y - cy, pos.x - cx)) % (
+                2 * math.pi
+            )
+            if command.Name == "G2":
+                sweep = (2 * math.pi - sweep) % (2 * math.pi)
+            chord = math.hypot(end.x - pos.x, end.y - pos.y)
+            # a chord of nothing is a whole circle
+            if chord > Path.Geom.Tolerance and radius * (1 - math.cos(sweep / 2)) < tolerance:
+                params = {"X": end.x, "Y": end.y, "Z": end.z}
+                if "F" in p:
+                    params["F"] = p["F"]
+                command = Path.Command("G1", params)
+        result.append(command)
+        pos = end
+    return result
+
+
+def _onFloor(floor, start, end, tolerance):
+    """Whether the straight line from start to end stays on the faces of floor: its middle on
+    them, and short of its ends, which may lie on their edges, it meets none."""
+    z = floor.BoundBox.ZMax
+    a, b = FreeCAD.Vector(start.x, start.y, z), FreeCAD.Vector(end.x, end.y, z)
+    length = (b - a).Length
+    if length < tolerance:
+        return True
+    if not any(f.isInside((a + b) / 2, 0.0, True) for f in floor.Faces):
+        return False
+    if length < 3 * tolerance:
+        return True
+    trim = (b - a) * (tolerance / length)
+    line = Part.Edge(Part.LineSegment(a + trim, b - trim))
+    return line.distToShape(Part.makeCompound(floor.Wires))[0] > Path.Geom.Tolerance
 
 
 def _sortVoronoiWires(wires, start):
@@ -370,7 +423,7 @@ def _flatProperties(obj):
             floor,
             tip(
                 "Cut wide areas flat at Final Depth: the V-bit cuts the walls down to it and "
-                "clears what the Clearing tool and earlier operations left of the floor"
+                "clears what the Clearing tools and earlier operations left of the floor"
             ),
             False,
         ),
@@ -403,48 +456,20 @@ def _flatProperties(obj):
             0.0,
         ),
         (
-            "App::PropertyBool",
-            "RestMachining",
-            floor,
-            tip("Leave what earlier operations in the Job already cleared down to the floor"),
-            True,
-        ),
-        (
-            "App::PropertyLink",
-            "ClearingTool",
+            "App::PropertyLinkList",
+            "ClearingTools",
             clear,
-            tip("End mill that clears the flat floor first, in its own operation before this one"),
-            None,
-        ),
-        (
-            "App::PropertyEnumeration",
-            "ClearingPattern",
-            clear,
-            tip("Offset rings, or zigzag lines and a pass around the edge"),
-            list(clearing.PATTERNS),
-        ),
-        (
-            "App::PropertyAngle",
-            "ClearingAngle",
-            clear,
-            tip("Direction of the zigzag lines"),
-            ZIGZAG_ANGLE,
-        ),
-        (
-            "App::PropertyPercent",
-            "ClearingStepOver",
-            clear,
-            tip("Step over, percent of the clearing tool's diameter"),
-            CLEARING_STEP_OVER,
-        ),
-        (
-            "App::PropertyDistance",
-            "ClearingStepDown",
-            clear,
-            tip("Depth of each clearing pass; 0 takes the floor in one"),
-            0.0,
+            tip(
+                "End mills that clear the flat floor first, largest first, each in its own "
+                "operation before this one and each only where the ones before it could not reach"
+            ),
+            [],
         ),
     ]
+
+
+def _diameter(tc):
+    return float(tc.Tool.Diameter) if tc is not None else 0.0
 
 
 def _faces(shape):
@@ -777,6 +802,9 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
 
         geom = self.geometry(obj, faces)
         self.leftover = 0.0
+        self._passes = None  # the floor may have changed
+        self._clearedAt = {}
+        self._carveBox = Part.makeCompound(faces).BoundBox
 
         # each face separately, faces and the wires in each in TSP order, starting at the lower
         # left corner of the design wherever the origin is
@@ -819,9 +847,44 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
 
                 cutLevel(wires, pathlist, obj.OptimizeMovements, finishing=True)
 
+        if obj.FlatBottom and self.clearedAreas(obj, geom.stop):
+            pathlist = self._stayOnFloor(obj, pathlist, geom.stop)
+        pathlist = _straightened(pathlist, obj.Tolerance)
         if obj.FlatBottom and not Path.Geom.isRoughly(obj.FloorLeftover.Value, self.leftover):
             obj.FloorLeftover = self.leftover
         return pathlist
+
+    def _stayOnFloor(self, obj, pathlist, floorZ):
+        """pathlist, feeding straight across the cleared floor from one cut to the next at the
+        same depth instead of up to Safe Height and back down, where the line stays on the floor."""
+        floor = self.flatRegions(obj)[0]
+        tolerance = obj.Tolerance
+        result, pos, i = [], None, 0
+        while i < len(pathlist):
+            j, to = i, pos
+            while j < len(pathlist) and pathlist[j].Name == "G0":
+                to = _moved(to, pathlist[j])
+                j += 1
+            if j == i or pos is None or j == len(pathlist) or pathlist[j].Name != "G1":
+                pos = _moved(pos, pathlist[i])
+                result.append(pathlist[i])
+                i += 1
+                continue
+            plunge = pathlist[j]
+            end = _moved(to, plunge)
+            level = abs(end.z - pos.z) < tolerance and end.z > floorZ - tolerance
+            if level and _onFloor(floor, pos, end, tolerance):
+                params = {
+                    "X": end.x,
+                    "Y": end.y,
+                    "Z": end.z,
+                    "F": obj.ToolController.HorizFeed.Value,
+                }
+                result.append(Path.Command("G1", params))
+            else:
+                result.extend(pathlist[i : j + 1])
+            pos, i = end, j + 1
+        return result
 
     def opExecute(self, obj):
         """opExecute(obj) ... process engraving operation"""
@@ -904,6 +967,22 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
         """materialTop(obj, faces) ... the top of the material the carve starts in."""
         return max(f.BoundBox.ZMax for f in faces)
 
+    def floorRadius(self, obj):
+        """floorRadius(obj) ... the radius the V-bit's floor passes cut with: its tip, at least a
+        quarter of the floor step over."""
+        tipRadius = float(obj.ToolController.Tool.TipDiameter) / 2.0
+        return max(tipRadius, obj.FloorStepOver.Value / 4.0)
+
+    def material(self, obj, z):
+        """material(obj, z) ... where there is material to cut at z, when the carve reaches past
+        it, or None."""
+        return None
+
+    def openBoundary(self, obj):
+        """openBoundary(obj) ... an edge of the carve that is open, the V-bit cutting no wall
+        along it, or None."""
+        return None
+
     def flatRegions(self, obj):
         """flatRegions(obj) ... (flat floor faces, material top, floor Z) of a flat-bottom carve,
         for its clearing operation."""
@@ -916,67 +995,99 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
         floor = Part.makeCompound([f for s in floors for f in s.Faces])
         return floor, self.materialTop(obj, faces), geom.stop
 
-    def clearingOp(self, obj):
-        """clearingOp(obj) ... the clearing operation made for this carve's Clearing tool."""
-        for op in obj.InList:
-            if getattr(getattr(op, "Proxy", None), "isVcarveClearing", False):
-                if op.VCarve == obj:
-                    return op
-        return None
+    def clearingOps(self, obj):
+        """clearingOps(obj) ... the clearing operations made for this carve's Clearing tools,
+        largest tool first."""
+        # InList names an operation once for each link to obj, its height expressions too
+        ops = {
+            op.Name: op
+            for op in obj.InList
+            if getattr(getattr(op, "Proxy", None), "isVcarveClearing", False) and op.VCarve == obj
+        }
+        return sorted(ops.values(), key=lambda op: -_diameter(op.ToolController))
+
+    def clearingPasses(self, obj):
+        """clearingPasses(obj) ... clearing.clearingPasses(obj), worked out once for each run of
+        this carve: its clearing operations, which run after it, use the same."""
+        key = [
+            (op.Name, op.Active, _diameter(op.ToolController))
+            + tuple(str(getattr(op, name)) for name in clearing.SETTINGS)
+            for op in self.clearingOps(obj)
+        ]
+        cached = getattr(self, "_passes", None)
+        if cached is None or cached[0] != key:
+            self._passes = (key, clearing.clearingPasses(obj))
+        return self._passes[1]
 
     def onChanged(self, obj, prop):
         super().onChanged(obj, prop)
-        if prop in ("ClearingTool", "FlatBottom", "Active", "Label"):
+        if prop in ("ClearingTools", "FlatBottom", "Active", "Label"):
             # never while the document loads: adding or removing objects then crashes FreeCAD
             restoring = "Restore" in obj.State or obj.Document.Restoring
-            if not restoring and hasattr(obj, "ClearingTool"):
+            if not restoring and hasattr(obj, "ClearingTools"):
                 self.syncClearing(obj)
 
     def syncClearing(self, obj):
-        """syncClearing(obj) ... make, update or remove the clearing operation to match the
-        Clearing tool."""
-        op = self.clearingOp(obj)
-        if op is not None and getattr(op.Proxy, "deleting", False):
+        """syncClearing(obj) ... make, order and remove the clearing operations to match the
+        Clearing tools: one for each, largest first, just before this carve in its Job."""
+        if getattr(self, "_syncing", False):  # what it changes calls it again
             return
-        tc = obj.ClearingTool if obj.FlatBottom else None
-        if tc is None or PathUtils.findParentJob(obj) is None:
-            if op is not None:
-                obj.Document.removeObject(op.Name)
-            return
-        if op is None:
-            if not obj.ClearingStepDown.Value:
-                obj.ClearingStepDown = tc.Tool.Diameter
-            op = clearing.Create(obj, tc)
-        if op.ToolController != tc:
-            op.ToolController = tc
-        op.Active = obj.Active
-        label = translate("VCarveInlay", "%s clearing") % obj.Label
-        if op.Label != label:
-            op.Label = label
+        self._syncing = True
+        try:
+            self._syncClearing(obj)
+        finally:
+            self._syncing = False
 
-    def clearedAreas(self, obj, face, z):
-        """clearedAreas(obj, face, z) ... what the clearing operation and, with RestMachining,
-        the operations before it clear down to z over face, as Path.Area."""
-        box = face.BoundBox
-        bbox = FreeCAD.BoundBox(box.XMin, box.YMin, z, box.XMax, box.YMax, z)
-        tolerance = self.job.GeometryTolerance.getValueAs("mm")
-        areas = []
-        op = self.clearingOp(obj)
-        if op is not None and op.Active and op.ToolController is not None:
-            # its passes as they will be, not its path from the last recompute
-            diameter = float(op.ToolController.Tool.Diameter)
-            shapes, keepDown = clearing.clearingShapes(obj, diameter / 2)
-            if shapes:
-                path = clearing.clearingPath(
-                    shapes, keepDown, obj.SafeHeight.Value, obj.SafeHeight.Value
-                )
-                areas.append(path.getClearedArea(diameter, z + tolerance, bbox))
-        if obj.RestMachining:
-            before = op if op is not None else obj
+    def _syncClearing(self, obj):
+        ops = self.clearingOps(obj)
+        if any(getattr(op.Proxy, "deleting", False) for op in ops):
+            return
+        job = PathUtils.findParentJob(obj)
+        tools = {}  # by name: a document object's Python wrapper is not the same each time
+        if obj.FlatBottom and job is not None:
+            tools = {tc.Name: tc for tc in obj.ClearingTools}
+        byTool = {}
+        for op in ops:
+            name = getattr(op.ToolController, "Name", None)
+            if name in tools and name not in byTool:
+                byTool[name] = op
+            else:
+                obj.Document.removeObject(op.Name)
+        if not tools:
+            return
+        ops = [byTool.get(name) or clearing.Create(obj, tc) for name, tc in tools.items()]
+        ops.sort(key=lambda op: -_diameter(op.ToolController))
+        for number, op in enumerate(ops, 1):
+            if op.Active != obj.Active:
+                op.Active = obj.Active
+            label = translate("VCarveInlay", "%s clearing") % obj.Label
+            if len(ops) > 1:
+                label = f"{label} {number}"
+            if op.Label != label:
+                op.Label = label
+        group = [op for op in job.Operations.Group if op not in ops]
+        index = group.index(obj)
+        group[index:index] = ops
+        if job.Operations.Group != group:
+            job.Operations.Group = group
+
+    def clearedAreas(self, obj, z):
+        """clearedAreas(obj, z) ... what the clearing operations and the operations before them
+        in the Job clear down to z over the carve, as Path.Area; once a run for each depth, all
+        faces at once."""
+        key = round(z, 6)
+        if key not in self._clearedAt:
+            box = self._carveBox
+            bbox = FreeCAD.BoundBox(box.XMin, box.YMin, z, box.XMax, box.YMax, z)
+            # their passes as they will be, not their paths from the last recompute
+            areas = [p[4] for p in self.clearingPasses(obj) if p[4] is not None]
+            ops = self.clearingOps(obj)
+            before = ops[0] if ops else obj
             # a proxy restored from a file has no job until it runs
             before.Proxy.job = getattr(before.Proxy, "job", None) or self.job
             areas.extend(PathOpUtil.getClearedAreas(before, bbox))
-        return areas
+            self._clearedAt[key] = areas
+        return self._clearedAt[key]
 
     def _flatLevelCutter(self, obj, face, geom, cutPartWires):
         """Cut one depth level flat: what is left of the floor once the clearing and earlier
@@ -985,7 +1096,8 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
         tipRadius = float(obj.ToolController.Tool.TipDiameter) / 2.0
         step = obj.FloorStepOver.Value
         mode = FLOOR_PATTERNS[obj.FloorPattern]
-        floorRadius = max(tipRadius, step / 4.0)
+        floorRadius = self.floorRadius(obj)
+        opening = self.openBoundary(obj)
 
         def cutLevel(wires, pathlist, optimizeMovements=False, finishing=False):
             depth = geom.maximumDepth
@@ -994,8 +1106,17 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
             shapes = []
             if inset.Faces:
                 z = depth + geom.offset
-                areas = self.clearedAreas(obj, face, depth)
-                region = flat.rest(inset, areas, 2 * floorRadius) if areas else inset
+                areas = self.clearedAreas(obj, depth)
+                # the pass along the walls leaves no more of a leftover that close to them than
+                # the floor passes leave between them: not worth a trip down
+                width = self._ridgeWidth(obj, tipRadius)
+                inner = flat.offset(inset, -width) if width else None
+                material = self.material(obj, face.BoundBox.ZMax)
+                region = (
+                    flat.rest(inset, areas, 2 * floorRadius, inner, material) if areas else inset
+                )
+                if region is not None and material is not None:
+                    region = flat.common(region, material)
                 if not finishing and region is not None and region.Faces:
                     if depth == geom.stop:
                         self.leftover = max(
@@ -1009,11 +1130,20 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
                         if areas:
                             # the edges of what was left, slivers too thin for the passes
                             shapes.append((flat.atZ(Part.makeCompound(region.Wires), z), 0))
-                shapes.append((flat.atZ(Part.makeCompound(inset.Wires), z), 0))
+                walls = inset.Wires
+                if opening is not None:
+                    walls = [w for w in walls if not flat.onOpening(w.discretize(8), opening, face)]
+                if walls:
+                    shapes.append((flat.atZ(Part.makeCompound(walls), z), 0))
             for shape, keepDown in shapes:
                 pathlist.extend(self._shapeCommands(obj, shape, pathlist, keepDown))
             depthAt = lambda r: _calculate_depth(r, geom)
             partWires = flat.trimmedMedial(wires, radius, depthAt, obj.Discretize.Value)
+            if opening is not None:
+                middle = lambda e: e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+                partWires = [
+                    w for w in partWires if not flat.onOpening(map(middle, w), opening, face)
+                ]
             cutPartWires(partWires, pathlist, optimizeMovements)
 
         return cutLevel
@@ -1022,13 +1152,21 @@ class ObjectVcarve(PathEngraveBase.ObjectOp):
         """Highest the V-bit leaves the floor of region: ridges between its passes, or, with no
         floor passes, the uncut patch, which rises from the wall line at the bit's angle."""
         depth = geom.start - geom.stop - tipRadius * geom.scale
+        width = self._ridgeWidth(obj, tipRadius)
+        if width is not None:
+            return width * geom.scale
+        return min(depth, flat.farthestInside(region, inset) * geom.scale)
+
+    def _ridgeWidth(self, obj, tipRadius):
+        """How far the V-bit's floor passes leave a ridge from the nearest pass, or None with no
+        floor passes."""
         step = obj.FloorStepOver.Value
         if obj.FloorPattern == "ZigZagOffset":
-            return max(0.0, step / 2 - tipRadius) * geom.scale
+            return max(0.0, step / 2 - tipRadius)
         if obj.FloorPattern == "Offset":
             # the rings close up unevenly in the middle: up to a whole step apart
-            return max(0.0, step - tipRadius) * geom.scale
-        return min(depth, flat.farthestInside(region, inset) * geom.scale)
+            return max(0.0, step - tipRadius)
+        return None
 
     def _shapeCommands(self, obj, shape, pathlist, keepDown=0):
         """G-code for the closed wires of shape, retracting to Safe Height between wires further

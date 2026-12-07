@@ -24,20 +24,54 @@ def _hasJob():
     )
 
 
-def _selectedPocket():
-    """The selected V-carve with Flat Bottom on, else None after saying why."""
+def _isPocket(obj):
+    """Whether obj is a V-carve with Flat Bottom on, not a plug."""
     from Path.Op.Vcarve import ObjectVcarve
     from Path.Op.VcarvePlug import ObjectVcarvePlug
 
-    for obj in FreeCADGui.Selection.getSelection():
-        proxy = getattr(obj, "Proxy", None)
-        if isinstance(proxy, ObjectVcarve) and not isinstance(proxy, ObjectVcarvePlug):
-            if obj.FlatBottom:
-                return obj
-    FreeCAD.Console.PrintWarning(
-        translate("VCarveInlay", "Select a V-carve with Flat Bottom on first.") + "\n"
+    proxy = getattr(obj, "Proxy", None)
+    return (
+        isinstance(proxy, ObjectVcarve)
+        and not isinstance(proxy, ObjectVcarvePlug)
+        and getattr(obj, "FlatBottom", False)
     )
-    return None
+
+
+def _selectedPocket():
+    """The selected V-carve with Flat Bottom on, or the one a selected clearing operation clears
+    for; with neither selected, the one picked from those in the document, else None."""
+    for obj in FreeCADGui.Selection.getSelection():
+        if getattr(getattr(obj, "Proxy", None), "isVcarveClearing", False):
+            obj = obj.VCarve
+        if _isPocket(obj):
+            return obj
+    from PySide import QtGui
+    from PathScripts import PathUtils
+
+    title = translate("VCarveInlay", "V-carve Inlay Plug")
+    parent = FreeCADGui.getMainWindow()
+    pockets = [obj for obj in FreeCAD.ActiveDocument.Objects if _isPocket(obj)]
+    if not pockets:
+        QtGui.QMessageBox.information(
+            parent,
+            title,
+            translate(
+                "VCarveInlay",
+                "There is no V-carve with Flat Bottom on in this document to make a plug for.\n\n"
+                "Turn on Flat Bottom on the V-carve that cuts the pocket, then make its plug.",
+            ),
+        )
+        return None
+    names = [f"{obj.Label} ({PathUtils.findParentJob(obj).Label})" for obj in pockets]
+    name, ok = QtGui.QInputDialog.getItem(
+        parent,
+        title,
+        translate("VCarveInlay", "Make the plug for the pocket cut by:"),
+        names,
+        0,
+        False,
+    )
+    return pockets[names.index(name)] if ok else None
 
 
 class PlugCommand:
@@ -66,6 +100,7 @@ class PlugCommand:
         from Path.Op import VcarvePlug as plug
         from Path.Op.Gui import Vcarve as gui
         from Path.Op.Gui import VcarvePlug as gui_plug
+        from PathScripts import PathUtils
 
         title = translate("VCarveInlay", "V-carve Inlay Plug")
 
@@ -73,6 +108,8 @@ class PlugCommand:
             job = PathJob.Create(name, models, template)
             job.ViewObject.Proxy = PathJobGui.ViewProvider(job.ViewObject)
             job.ViewObject.addExtension("Gui::ViewProviderGroupExtensionPython")
+            # CAM's new-Job panel deletes the Job on Cancel; this one is already made
+            job.ViewObject.Proxy.deleteOnReject = False
             return job
 
         doc = FreeCAD.ActiveDocument
@@ -86,6 +123,10 @@ class PlugCommand:
             FreeCAD.Console.PrintError(f"{title}: {e}\n")
             return
         gui.attach(obj, title, "CAM_Vcarve", gui_plug.TaskPanelOpPage)
+        # nor does Cancel on its first panel delete the plug: Undo takes the whole plug back
+        obj.ViewObject.Proxy.setDeleteObjectsOnReject(False)
+        # the pocket's Job out of the way of the plug's, which lies on top of it
+        PathUtils.findParentJob(pocket).ViewObject.Visibility = False
         doc.commitTransaction()
         doc.recompute()
         obj.ViewObject.Document.setEdit(obj.ViewObject, 0)
